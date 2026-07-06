@@ -1,0 +1,36 @@
+# OpenCrab Workflow Reference
+
+Use this file when configuring, debugging, or explaining the OpenCrab-backed storyboard workflow.
+
+## Project
+
+- Project: `ad-storyboard-skill-crabagent`
+- Project ID: `5bd35b3d-fa6f-42f2-81f5-a6af730b50e4`
+- Workflow: `Ad Storyboard Skill Workflow`
+- Workflow ID: `9eedf85d-430c-4cd7-814f-dae1ee93b258`
+- Status: active
+
+## Package Nodes
+
+1. `kernel_qc_gate` -> `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+2. `kernel_pattern_selection` -> `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+3. `award_one_show_scan` -> `cc52d7f5-984a-48dd-bfda-8936b5d3ae69`
+4. `award_cannes_scan` -> `2ea852b1-0847-4d39-8fc1-6aefd341041b`
+5. `award_dandad_scan` -> `ed5199ab-ee84-4e2f-9891-4b054f14479f`
+6. `korean_style_scan_01` -> `3d2b1ad7-eb59-44d2-a1a3-721963816229`
+7. `korean_style_scan_02` -> `cacdbd48-8a9d-4b49-98a0-2627a16fc641`
+8. `korean_style_scan_03` -> `211eae18-4510-475e-8bdc-2b106aa085ef`
+9. `korean_style_scan_04` -> `1e83576c-3852-4051-95d8-60d3c04401c5`
+10. `storyboard_beats` -> `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+11. `prompt_and_risk` -> `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+12. `final_output_contract` -> `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+
+## Operating Rules
+
+- Complete the storyboard when product/brand, category, audience, platform, runtime, and desired joy are known.
+- Do not stop because reference evidence is sparse. Use safe assumptions and note them.
+- Put only true blockers in `required_inputs`.
+- Do not choose `proof_experiment` without proof assets, comparison, metrics, expert evidence, tests, substantiated ingredient story, or claim-risk need.
+- Treat Korean Dolphiners-style references as reusable grammar only: deadpan acting, everyday Korean settings, abrupt tonal turns, product-anchored reveals, prop/action gags, and payoff shape.
+- Do not copy any source ad, actor, line, costume, thumbnail, layout, prop arrangement, logo, art direction, or frame composition.
+- Prefer strict JSON output when the result will feed another tool.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ad Storyboard Planner"
+  short_description: "Plan original ad storyboards from OpenCrab-backed reference patterns."
+  default_prompt: "Use $ad-storyboard-planner to create a 30-second vertical ad storyboard with six beats, nested prompt blocks, CTA, required inputs, and quality gates."
