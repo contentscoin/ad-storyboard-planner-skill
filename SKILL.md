@@ -44,7 +44,7 @@ If product/brand, category, audience, platform, runtime, and desired joy are kno
 6. For each beat, produce visual composition, character direction, product cue, delight cue, image prompt, video prompt, edit decision, and risk note.
 7. Apply `references/quality-gates.md`.
 8. Normalize the final answer to `references/output-contract.md`.
-9. For automation, write or request JSON and validate it with `scripts/normalize_storyboard_contract.py`.
+9. For automation, generate a strict OpenCrab task and normalize the response with `scripts/storyboard_json_wrapper.py`.
 
 ## High-Risk Rule
 
@@ -66,7 +66,9 @@ Use strict contract mode when the output will feed another tool, agent, OpenCrab
 - Expand every `image_prompt_block` into `subject`, `context`, `composition`, `lighting`, `mood`, and `negative`.
 - Expand every `video_prompt_block` into `subject_motion`, `camera_motion`, `continuity`, and `duration_sec`.
 - Expand every `edit_decision` into `cut_in`, `cut_out`, `rhythm`, and `why_this_shot_next`.
-- Run `python scripts/normalize_storyboard_contract.py input.json --output normalized.json` when a JSON file needs validation or default filling.
+- Run `python scripts/storyboard_json_wrapper.py build-task brief.json --output task.txt` before calling OpenCrab when exact JSON is required.
+- Run `python scripts/storyboard_json_wrapper.py normalize-response response.md --output contract.json` after an OpenCrab response. The wrapper extracts fenced/raw JSON and normalizes nested prompt fields.
+- Run `python scripts/normalize_storyboard_contract.py input.json --output normalized.json` when a JSON file already exists and only needs validation/default filling.
 
 ## Output
 

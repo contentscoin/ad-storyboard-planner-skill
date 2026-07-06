@@ -1,6 +1,6 @@
 # Output Contract
 
-Return this structure. It can be prose, JSON, or a table, but all fields must be represented.
+Return this structure. Use JSON when the result feeds another tool, OpenCrab workflow, image/video generator, or automation. In strict mode, prompt blocks must be objects, never single strings.
 
 ```json
 {
