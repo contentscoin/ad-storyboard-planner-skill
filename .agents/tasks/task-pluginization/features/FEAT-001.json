@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "chore",
   "description": "Make storyboard_kit an installable pip package by adding [build-system] and [project] tables to pyproject.toml. Keep the package stdlib-only in its core, but define optional extras for the server and MCP plugins. Add console_scripts entry points for the two CLI tools.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Rewrite pyproject.toml to add [build-system] (hatchling) and [project] tables. Package name: ad-storyboard-planner, version from scripts/storyboard_kit/__init__.py via dynamic. Python >=3.9. No runtime dependencies for the core.",
     "Add optional extras in pyproject.toml: [project.optional-dependencies] server = ['fastapi>=0.100', 'uvicorn[standard]>=0.20', 'pydantic>=2.0'] and mcp = ['mcp>=1.0']",
@@ -24,5 +24,5 @@
     "python3 scripts/run_checks.py"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All acceptance criteria verified: pip install -e . succeeds, both CLI entry points work (ad-storyboard --help, ad-storyboard-normalize --help), python -c 'import storyboard_kit; print(storyboard_kit.__version__)' prints 0.2.0, and all 203 tests pass. The hatch wheel config maps scripts/storyboard_kit to storyboard_kit in the installed package."
 }
