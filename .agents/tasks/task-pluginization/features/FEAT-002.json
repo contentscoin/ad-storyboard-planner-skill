@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Create a FastAPI HTTP server that exposes all pipeline functions as REST endpoints, with proper Pydantic request/response models. This lives in a new scripts/storyboard_kit/server/ subpackage (or server.py module) that is only importable when the 'server' extra is installed.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create scripts/storyboard_kit/server/__init__.py with the FastAPI app factory",
     "Create scripts/storyboard_kit/server/models.py with Pydantic v2 request/response models for all endpoints: NormalizeRequest/Response, BuildTaskRequest/Response, ValidateRequest/Response, RunHarnessRequest/Response, ProductionPlanRequest/Response, RouteAgentRequest/Response, PlanSeriesRequest/Response, SubmitLocalRequest/Response",

@@ -16,6 +16,7 @@ mcp = ["mcp>=1.0"]
 [project.scripts]
 ad-storyboard-normalize = "storyboard_kit.entry_normalize:main"
 ad-storyboard = "storyboard_kit.entry_wrapper:main"
+ad-storyboard-server = "storyboard_kit.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["scripts/storyboard_kit"]
