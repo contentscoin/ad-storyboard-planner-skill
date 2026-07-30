@@ -252,5 +252,13 @@
   "assumptions": [],
   "required_inputs": [],
   "quality_gates": {},
-  "reference_distance_summary": ""
+  "reference_distance_summary": "",
+  "runtime_plan": {
+    "runtime_sec": 30,
+    "preset": "30s",
+    "total_duration_sec": 30,
+    "notes": [
+      "runtime_sec missing; defaulting to the 30s preset"
+    ]
+  }
 }

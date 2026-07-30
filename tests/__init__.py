@@ -6,6 +6,7 @@ Importing this package puts ``<repo>/scripts`` on ``sys.path`` so that both
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -15,3 +16,7 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+# In-process tests exercise normalizers that log expected warnings. Attach a
+# NullHandler so those records do not leak to stderr via logging.lastResort.
+logging.getLogger("storyboard_kit").addHandler(logging.NullHandler())

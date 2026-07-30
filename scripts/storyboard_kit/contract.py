@@ -12,17 +12,12 @@ from typing import Any, Dict, List, Tuple
 
 from .coerce import as_dict, ensure_int, ensure_str
 from .errors import ContractError
+from .runtime import RUNTIME_PRESETS, preset_label, resolve_beat_plan
 
 logger = logging.getLogger(__name__)
 
-BEATS: List[Tuple[str, str, int]] = [
-    ("hook", "0-3s", 3),
-    ("tension", "3-7s", 4),
-    ("product_reveal", "7-12s", 5),
-    ("demo_proof", "12-20s", 8),
-    ("joy_payoff", "20-26s", 6),
-    ("cta_memory_frame", "26-30s", 4),
-]
+#: Backward-compatible alias of the 30s preset.
+BEATS: List[Tuple[str, str, int]] = RUNTIME_PRESETS[30]
 
 NEGATIVE = (
     "no source asset, actor, line, frame, logo, costume, layout, art-direction, "
@@ -70,10 +65,16 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
     if len(storyboard) != 6:
         raise ContractError("storyboard must contain exactly 6 beats, found {}".format(len(storyboard)))
 
+    warnings: List[str] = []
+    intake = contract["intake"] if isinstance(contract.get("intake"), dict) else {}
+    contract["intake"] = intake
+    beat_plan, runtime_sec, runtime_warnings = resolve_beat_plan(intake.get("runtime_sec"))
+    warnings.extend(runtime_warnings)
+
     for index, beat in enumerate(storyboard):
         if not isinstance(beat, dict):
             raise ContractError("storyboard[{}] must be an object".format(index))
-        default_beat, default_timecode, default_duration = BEATS[index]
+        default_beat, default_timecode, default_duration = beat_plan[index]
         beat.setdefault("beat", default_beat)
         beat.setdefault("timecode", default_timecode)
         for key in [
@@ -92,5 +93,15 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
         raise ContractError("required_inputs must be a list")
     if not isinstance(contract["assumptions"], list):
         contract["assumptions"] = [str(contract["assumptions"])]
+
+    contract["runtime_plan"] = {
+        "runtime_sec": runtime_sec,
+        "preset": preset_label(runtime_sec),
+        "total_duration_sec": sum(duration for _, _, duration in beat_plan),
+        "notes": list(runtime_warnings),
+    }
+
+    for message in warnings:
+        logger.warning("%s", message)
 
     return contract
