@@ -152,7 +152,7 @@ def normalize_contract(
         "notes": list(runtime_warnings),
     }
 
-    platform_block = {"platform_id": platform_id}
+    platform_block: Dict[str, Any] = {"platform_id": platform_id}
     platform_block.update(platform_profile)
     platform_block["notes"] = list(platform_warnings)
     contract["platform_profile"] = platform_block
