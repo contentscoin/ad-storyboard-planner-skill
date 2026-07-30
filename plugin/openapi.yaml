@@ -1,0 +1,513 @@
+openapi: "3.0.3"
+info:
+  title: Ad Storyboard Planner API
+  description: >
+    REST API for ad storyboard planning, normalization, validation,
+    and production workflow management.
+  version: "0.2.0"
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Health check
+      tags: [system]
+      responses:
+        "200":
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /version:
+    get:
+      operationId: getVersion
+      summary: Get storyboard_kit version
+      tags: [system]
+      responses:
+        "200":
+          description: Version info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionResponse"
+
+  /api/v1/normalize:
+    post:
+      operationId: normalizeContract
+      summary: Normalize a storyboard contract
+      description: >
+        Normalize a storyboard contract JSON, enforcing 6-beat structure
+        and required fields.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NormalizeRequest"
+      responses:
+        "200":
+          description: Normalized contract
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalizeResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/build-task:
+    post:
+      operationId: buildTask
+      summary: Build a task prompt from a brief
+      description: >
+        Render a task prompt string from a brief JSON, suitable for
+        LLM submission.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildTaskRequest"
+      responses:
+        "200":
+          description: Task prompt rendered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildTaskResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/validate:
+    post:
+      operationId: validateContract
+      summary: Validate a contract for production readiness
+      description: >
+        Check whether a contract is production-ready, returning issues
+        and per-beat readiness info.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateRequest"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidateResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/run-harness:
+    post:
+      operationId: runHarness
+      summary: Run the full validation harness
+      description: >
+        Run all validation stages on a brief/contract, returning per-stage
+        results and a summary.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunHarnessRequest"
+      responses:
+        "200":
+          description: Harness results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunHarnessResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/production-plan:
+    post:
+      operationId: productionPlan
+      summary: Generate a production plan
+      description: >
+        Generate a production plan from a normalized storyboard contract.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionPlanRequest"
+      responses:
+        "200":
+          description: Production plan stages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionPlanResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/route-agent:
+    post:
+      operationId: routeAgent
+      summary: Route to the best agent
+      description: >
+        Derive routing requirements from a brief and select the optimal
+        agent for storyboard generation.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteAgentRequest"
+      responses:
+        "200":
+          description: Routing decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RouteAgentResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/plan-series:
+    post:
+      operationId: planSeries
+      summary: Plan a multi-episode series
+      description: >
+        Plan a multi-episode series from a base brief, generating
+        per-episode brief variants.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanSeriesRequest"
+      responses:
+        "200":
+          description: Episode briefs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanSeriesResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/submit-local:
+    post:
+      operationId: submitLocal
+      summary: Submit to a local LLM
+      description: >
+        Submit a payload to a local LLM process for storyboard generation.
+      tags: [pipeline]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitLocalRequest"
+      responses:
+        "200":
+          description: LLM response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitLocalResponse"
+        "400":
+          description: Usage error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Contract validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: LLM process error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "ok"
+      required: [status]
+
+    VersionResponse:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "0.2.0"
+      required: [version]
+
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+      required: [detail]
+
+    NormalizeRequest:
+      type: object
+      properties:
+        contract:
+          type: object
+          description: Storyboard contract JSON object
+        agent_routing:
+          type: object
+          description: Optional agent routing decision to attach
+          nullable: true
+      required: [contract]
+
+    NormalizeResponse:
+      type: object
+      properties:
+        contract:
+          type: object
+          description: Normalized contract
+      required: [contract]
+
+    BuildTaskRequest:
+      type: object
+      properties:
+        brief:
+          type: object
+          description: Brief JSON to render as a task prompt
+      required: [brief]
+
+    BuildTaskResponse:
+      type: object
+      properties:
+        task_prompt:
+          type: string
+          description: Rendered task prompt for the LLM
+      required: [task_prompt]
+
+    ValidateRequest:
+      type: object
+      properties:
+        contract:
+          type: object
+          description: Contract to validate for production readiness
+      required: [contract]
+
+    ValidateResponse:
+      type: object
+      properties:
+        ready:
+          type: boolean
+          description: Whether the contract is production-ready
+        issues:
+          type: array
+          items:
+            type: string
+          description: List of issues found
+        beats:
+          type: array
+          items:
+            type: object
+          description: Per-beat readiness information
+      required: [ready, issues, beats]
+
+    RunHarnessRequest:
+      type: object
+      properties:
+        brief:
+          type: object
+          description: Brief or contract to run through the harness
+        options:
+          type: object
+          description: Optional harness options
+          nullable: true
+      required: [brief]
+
+    RunHarnessResponse:
+      type: object
+      properties:
+        stages:
+          type: array
+          items:
+            type: object
+          description: Per-stage results
+        all_passed:
+          type: boolean
+          description: Whether all stages passed
+        summary:
+          type: string
+          description: Human-readable summary
+      required: [stages, all_passed, summary]
+
+    ProductionPlanRequest:
+      type: object
+      properties:
+        contract:
+          type: object
+          description: Normalized contract for production planning
+      required: [contract]
+
+    ProductionPlanResponse:
+      type: object
+      properties:
+        stages:
+          type: array
+          items:
+            type: object
+          description: Production stage plan
+      required: [stages]
+
+    RouteAgentRequest:
+      type: object
+      properties:
+        brief:
+          type: object
+          description: Brief to derive routing requirements from
+      required: [brief]
+
+    RouteAgentResponse:
+      type: object
+      properties:
+        requirements:
+          type: object
+          description: Derived routing requirements
+        decision:
+          type: object
+          description: Agent routing decision
+      required: [requirements, decision]
+
+    PlanSeriesRequest:
+      type: object
+      properties:
+        brief:
+          type: object
+          description: Base brief for the series
+        episode_count:
+          type: integer
+          minimum: 1
+          description: Number of episodes to plan
+      required: [brief, episode_count]
+
+    PlanSeriesResponse:
+      type: object
+      properties:
+        episodes:
+          type: array
+          items:
+            type: object
+          description: Per-episode brief variants
+      required: [episodes]
+
+    SubmitLocalRequest:
+      type: object
+      properties:
+        payload:
+          type: object
+          description: OpenCrab-style payload with inputs and task
+        llm_cmd:
+          type: string
+          description: LLM command override
+          nullable: true
+        timeout:
+          type: integer
+          minimum: 1
+          default: 120
+          description: Timeout in seconds
+      required: [payload]
+
+    SubmitLocalResponse:
+      type: object
+      properties:
+        result:
+          type: object
+          description: Parsed JSON response from the LLM
+      required: [result]
