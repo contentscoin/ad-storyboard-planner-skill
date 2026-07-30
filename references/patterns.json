@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "patterns": [
+    {
+      "id": "delightful_twist_demo",
+      "display_name": "Delightful Twist Demo",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["surprise", "humor"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "meta_feed", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "The product must cause the twist, not merely appear beside it.",
+        "Keep the twist physically plausible or clearly stylised; never imply an unproven benefit."
+      ],
+      "misuse_guard": "Do not use when the brief genuinely needs substantiated proof; use proof_experiment instead."
+    },
+    {
+      "id": "surreal_product_metaphor",
+      "display_name": "Surreal Product Metaphor",
+      "source_family": "award",
+      "joy_mechanisms": ["wonder", "surprise"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "youtube_in_stream", "meta_feed", "generic"],
+      "runtime_fit": [15, 30, 60],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "The metaphor must resolve into a concrete product memory before the final beat.",
+        "Metaphor may not stand in for evidence of an efficacy claim."
+      ],
+      "misuse_guard": "Avoid detached logo-only beauty with no product role."
+    },
+    {
+      "id": "cultural_participation",
+      "display_name": "Cultural Participation",
+      "source_family": "award",
+      "joy_mechanisms": ["participation", "identity"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Never build on an unsafe, exclusionary, or mocking behaviour.",
+        "The ritual or challenge must be reproducible without risk to the participant."
+      ],
+      "misuse_guard": "Do not appropriate a community's practice without a genuine brand role in it."
+    },
+    {
+      "id": "proof_experiment",
+      "display_name": "Proof Experiment",
+      "source_family": "award",
+      "joy_mechanisms": ["mastery", "wonder"],
+      "platform_fit": ["youtube_shorts", "youtube_in_stream", "meta_feed", "generic"],
+      "runtime_fit": [30, 60],
+      "claim_risk_allowed": "high",
+      "guardrails": [
+        "Do not invent proof. Requires a supplied proof asset, comparison, metric, expert evidence, test, or substantiated ingredient story.",
+        "Every unsupported claim goes to required_inputs instead of on screen.",
+        "No before/after, diagnosis, treatment, or measurable-outcome depiction without supplied evidence."
+      ],
+      "misuse_guard": "Never select this pattern to make a weak claim look credible."
+    },
+    {
+      "id": "story_first_branded_film",
+      "display_name": "Story-First Branded Film",
+      "source_family": "award",
+      "joy_mechanisms": ["identity", "wonder"],
+      "platform_fit": ["youtube_in_stream", "youtube_shorts", "generic"],
+      "runtime_fit": [60],
+      "claim_risk_allowed": "medium",
+      "guardrails": [
+        "Brand memory must arrive before the final packshot, not only in it.",
+        "Entertainment may not outshine the product's role in the story."
+      ],
+      "misuse_guard": "Do not use for 15s placements; the arc cannot land."
+    },
+    {
+      "id": "problem_relief",
+      "display_name": "Problem / Relief",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["relief", "humor"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "meta_feed", "generic"],
+      "runtime_fit": [15, 30, 60],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Use safe context language for the friction; do not dramatise a medical or financial harm.",
+        "Relief must be shown as an everyday routine outcome, not a proven result."
+      ],
+      "misuse_guard": "Do not escalate the problem into an implied health or safety claim."
+    },
+    {
+      "id": "absurd_product_demo",
+      "display_name": "Absurd Product Demo",
+      "source_family": "dolphiners",
+      "joy_mechanisms": ["humor", "surprise"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "The product must drive the joke; if the gag works without it, rewrite.",
+        "Absurdity must be unmistakably absurd so nothing reads as a literal claim."
+      ],
+      "misuse_guard": "Do not use for high-risk categories where the absurd result could be read as a benefit."
+    },
+    {
+      "id": "genre_parody_longform",
+      "display_name": "Genre Parody, Longform",
+      "source_family": "dolphiners",
+      "joy_mechanisms": ["humor", "identity"],
+      "platform_fit": ["youtube_in_stream", "youtube_shorts", "generic"],
+      "runtime_fit": [30, 60],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Parody the genre's grammar only; never copy scenes, actors, lines, titles, or art direction.",
+        "No recognisable recreation of a specific existing work."
+      ],
+      "misuse_guard": "Reference distance is the main risk here; keep every prompt's negative constraints explicit."
+    },
+    {
+      "id": "meta_ad_about_ad",
+      "display_name": "Meta Ad About Advertising",
+      "source_family": "dolphiners",
+      "joy_mechanisms": ["humor", "surprise"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Self-awareness must still deliver one clear product memory.",
+        "Do not mock the audience or a named competitor."
+      ],
+      "misuse_guard": "Start as content, resolve as brand memory; never end on the joke alone."
+    },
+    {
+      "id": "meme_collision",
+      "display_name": "Meme Collision",
+      "source_family": "dolphiners",
+      "joy_mechanisms": ["humor", "participation"],
+      "platform_fit": ["instagram_reels", "tiktok", "youtube_shorts", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Use meme structure as grammar; do not reuse copyrighted meme footage, stills, or audio.",
+        "No real person's likeness from the source meme."
+      ],
+      "misuse_guard": "Meme relevance decays fast; do not let it replace the product-delight link."
+    },
+    {
+      "id": "static_product_hero",
+      "display_name": "Static Product Hero",
+      "source_family": "award",
+      "joy_mechanisms": ["wonder"],
+      "platform_fit": ["meta_feed", "instagram_reels", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Fast product memory is the point; the product must be legible within the hook window.",
+        "Avoid detached logo-only presentation with no use context."
+      ],
+      "misuse_guard": "Do not use when the brief asks for narrative or participation."
+    },
+    {
+      "id": "b2b_authority_relief",
+      "display_name": "B2B Authority Relief",
+      "source_family": "award",
+      "joy_mechanisms": ["relief", "mastery"],
+      "platform_fit": ["youtube_in_stream", "meta_feed", "youtube_shorts", "generic"],
+      "runtime_fit": [30, 60],
+      "claim_risk_allowed": "medium",
+      "guardrails": [
+        "Require a concrete use context; no abstract capability claims.",
+        "No performance numbers, ROI figures, or customer counts unless supplied in the brief."
+      ],
+      "misuse_guard": "Authority tone must not become an unsubstantiated results claim."
+    },
+    {
+      "id": "branded_utility",
+      "display_name": "Branded Utility",
+      "source_family": "award",
+      "joy_mechanisms": ["mastery", "relief"],
+      "platform_fit": ["youtube_in_stream", "youtube_shorts", "meta_feed", "generic"],
+      "runtime_fit": [30, 60],
+      "claim_risk_allowed": "medium",
+      "guardrails": [
+        "The utility must actually exist or be genuinely planned; do not depict a fictional service as live.",
+        "Require a concrete use context."
+      ],
+      "misuse_guard": "Do not present a concept utility as an available product."
+    },
+    {
+      "id": "ugc_creator_format",
+      "display_name": "UGC / Creator Format",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["identity", "relief"],
+      "platform_fit": ["tiktok", "instagram_reels", "youtube_shorts", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Format grammar only: handheld camera, selfie framing, unpolished available light, direct address.",
+        "No fabricated user quote may be presented as a real testimonial.",
+        "Any spoken benefit claim requires a supplied proof asset; otherwise keep it to routine, habit, or preference language.",
+        "Do not imply the speaker is a verified customer, expert, or clinician."
+      ],
+      "misuse_guard": "The single largest risk is inventing testimonial credibility. Write the speaker as a scripted character, never as evidence."
+    },
+    {
+      "id": "ai_generated_surrealism",
+      "display_name": "AI-Generated Surrealism",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["wonder", "surprise"],
+      "platform_fit": ["instagram_reels", "tiktok", "youtube_shorts", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Require a synthetic-imagery disclosure note in risk_note for every beat that uses generated footage.",
+        "No real person's likeness, celebrity, or identifiable private individual.",
+        "No photoreal medical, clinical, or before/after depiction.",
+        "Generated imagery may never stand in as evidence for a claim."
+      ],
+      "misuse_guard": "Do not use generated realism to depict outcomes the brief cannot substantiate."
+    },
+    {
+      "id": "interactive_choice_ad",
+      "display_name": "Interactive Choice Ad",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["participation", "surprise"],
+      "platform_fit": ["youtube_shorts", "instagram_reels", "tiktok", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Branch choices count as ONE action: 'choose one' is the single action.",
+        "Every branch must resolve to the same single CTA so cta.single_action stays true.",
+        "Still exactly six beats; branching happens inside the joy_payoff and CTA beats, not by adding beats."
+      ],
+      "misuse_guard": "Never let a branch introduce a second, different ask; that breaks the single-action gate."
+    },
+    {
+      "id": "asmr_sensory_focus",
+      "display_name": "ASMR Sensory Focus",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["wonder", "relief"],
+      "platform_fit": ["instagram_reels", "tiktok", "youtube_shorts", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Sound is the payload; specify that the placement must default to sound-on or provide a caption fallback.",
+        "Sensory pleasure is not a health, relaxation, or therapeutic claim.",
+        "Product contact sound must come from real product use, not an unrelated foley substitute."
+      ],
+      "misuse_guard": "Do not use on sound-off-by-default placements without a caption-led fallback cut."
+    },
+    {
+      "id": "platform_native_duet_reply",
+      "display_name": "Platform-Native Duet / Reply",
+      "source_family": "dolphiners",
+      "joy_mechanisms": ["participation", "humor"],
+      "platform_fit": ["tiktok", "instagram_reels", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Use the duet/reply layout as grammar only; do not embed third-party footage or a real user's post without consent.",
+        "Any quoted comment must be written as fiction or supplied with permission.",
+        "No pile-on, mockery, or targeting of a real individual."
+      ],
+      "misuse_guard": "The reply frame invites using real people's content; keep every element original or licensed."
+    },
+    {
+      "id": "micro_series_cliffhanger",
+      "display_name": "Micro-Series Cliffhanger",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["surprise", "identity"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "tiktok", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "Requires the series block: campaign_id, episode_index, episode_count, and arc_role.",
+        "Each episode still contains exactly six beats and its own single-action CTA.",
+        "The cliffhanger may not defer the product-delight link to a later episode."
+      ],
+      "misuse_guard": "Do not plan a series whose first episode has no standalone product memory."
+    },
+    {
+      "id": "stop_motion_object_theater",
+      "display_name": "Stop-Motion Object Theater",
+      "source_family": "award",
+      "joy_mechanisms": ["wonder", "humor"],
+      "platform_fit": ["instagram_reels", "youtube_shorts", "meta_feed", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "low",
+      "guardrails": [
+        "The product must be one of the performing objects, not the backdrop.",
+        "Object behaviour is clearly animated craft, so it cannot be read as a literal product capability."
+      ],
+      "misuse_guard": "Do not let craft admiration replace the product-delight link."
+    },
+    {
+      "id": "livestream_commerce_cutdown",
+      "display_name": "Livestream Commerce Cutdown",
+      "source_family": "hybrid",
+      "joy_mechanisms": ["participation", "relief"],
+      "platform_fit": ["tiktok", "instagram_reels", "meta_feed", "generic"],
+      "runtime_fit": [15, 30],
+      "claim_risk_allowed": "medium",
+      "guardrails": [
+        "Price, stock, and offer terms must come from the brief; never invent a discount or deadline.",
+        "The host is a scripted presenter, not a testimonial source.",
+        "Urgency language may not imply a claim the product cannot support."
+      ],
+      "misuse_guard": "Do not fabricate scarcity, countdowns, or sales figures."
+    }
+  ]
+}

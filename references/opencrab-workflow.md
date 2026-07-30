@@ -2,6 +2,8 @@
 
 Use this file when configuring, debugging, or explaining the OpenCrab-backed storyboard workflow.
 
+`references/opencrab.json` is the machine-readable source of truth for every identifier below. The scripts read the JSON; this document is the human-readable companion. A test asserts that every id in the JSON also appears here and in `SKILL.md`.
+
 ## Project
 
 - Project: `ad-storyboard-skill-crabagent`

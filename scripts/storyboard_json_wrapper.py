@@ -1,101 +1,59 @@
 #!/usr/bin/env python3
-"""Build strict storyboard tasks and normalize JSON responses."""
+"""Build strict storyboard tasks and normalize JSON responses.
+
+Thin CLI shim over ``storyboard_kit``. Contract JSON goes to stdout; all logs go
+to stderr, so the output stays pipeable.
+
+Exit codes:
+
+* ``0`` success
+* ``1`` contract or validation failure
+* ``2`` CLI usage error
+* ``3`` I/O error
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
-import sys
+import logging
 from pathlib import Path
-from typing import Any
 
-from normalize_storyboard_contract import ContractError, normalize_contract
+from storyboard_kit.agent_router import requirements_from_brief, route
+from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
+from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
+from storyboard_kit.errors import ContractError, UsageError
+from storyboard_kit.opencrab import build_payload, submit
+from storyboard_kit.series import CONTINUITY_INSTRUCTIONS, episode_briefs
+from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
+logger = logging.getLogger("storyboard_json_wrapper")
 
-SCHEMA_REQUIREMENTS = """Return JSON only. Do not include Markdown.
-The root object must contain:
-- intake
-- selected_pattern
-- reference_evidence_summary with global_award_logic and korean_style_logic
-- storyboard: exactly 6 beat objects
-- cta
-- assumptions
-- required_inputs
-- quality_gates
-- reference_distance_summary
-
-Each storyboard beat must include:
-- beat
-- timecode
-- frame_anchor
-- story_function
-- visual_composition
-- character_direction
-- product_cue object
-- delight_cue object
-- image_prompt_block object with subject, context, composition, lighting, mood, negative
-- video_prompt_block object with subject_motion, camera_motion, continuity, duration_sec
-- edit_decision object with cut_in, cut_out, rhythm, why_this_shot_next
-- risk_note
-
-Do not write image_prompt_block, video_prompt_block, or edit_decision as a string.
-required_inputs must be [] unless there is a true blocker.
-Do not choose proof_experiment without proof assets, comparison, metric, expert evidence, test, substantiated ingredient story, or claim-risk need.
-Do not copy any source ad, actor, line, costume, thumbnail, layout, prop arrangement, logo, scene composition, art direction, or frame.
-"""
+__all__ = [
+    "BEATS",
+    "NEGATIVE",
+    "SCHEMA_REQUIREMENTS",
+    "ContractError",
+    "UsageError",
+    "build_task",
+    "extract_json",
+    "normalize_contract",
+    "read_json",
+    "write_text",
+]
 
 
-def read_json(path: Path) -> dict[str, Any]:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ContractError(f"Cannot read JSON from {path}: {exc}") from exc
-    if not isinstance(data, dict):
-        raise ContractError("Brief JSON must be an object")
-    return data
+def dump(contract: dict) -> str:
+    return json.dumps(contract, ensure_ascii=False, indent=2) + "\n"
 
 
-def write_text(path: Path | None, text: str) -> None:
-    if path:
-        path.write_text(text, encoding="utf-8")
-    else:
-        sys.stdout.write(text)
-
-
-def build_task(brief: dict[str, Any]) -> str:
-    brief_text = json.dumps(brief, ensure_ascii=False, indent=2)
-    return (
-        "Generate a complete original advertising storyboard contract from this brief.\n\n"
-        f"Brief JSON:\n{brief_text}\n\n"
-        f"{SCHEMA_REQUIREMENTS}"
+def log_normalized(contract: dict) -> None:
+    runtime_plan = contract.get("runtime_plan") or {}
+    logger.info(
+        "normalized %d beats, runtime %ss",
+        len(contract.get("storyboard", [])),
+        runtime_plan.get("runtime_sec", 30),
     )
-
-
-def extract_json(text: str) -> dict[str, Any]:
-    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.DOTALL | re.IGNORECASE)
-    candidates = []
-    if fenced:
-        candidates.append(fenced.group(1))
-    candidates.append(text.strip())
-
-    raw = text
-    first = raw.find("{")
-    last = raw.rfind("}")
-    if first != -1 and last != -1 and last > first:
-        candidates.append(raw[first : last + 1])
-
-    errors: list[str] = []
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate)
-        except json.JSONDecodeError as exc:
-            errors.append(str(exc))
-            continue
-        if isinstance(data, dict):
-            return data
-        errors.append("decoded JSON was not an object")
-    raise ContractError("No valid JSON object found in response: " + "; ".join(errors[-3:]))
 
 
 def cmd_build_task(args: argparse.Namespace) -> int:
@@ -105,48 +63,124 @@ def cmd_build_task(args: argparse.Namespace) -> int:
 
 
 def cmd_normalize_response(args: argparse.Namespace) -> int:
-    try:
-        response = args.response.read_text(encoding="utf-8-sig")
-        data = extract_json(response)
-        normalized = normalize_contract(data)
-    except (OSError, ContractError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    write_text(args.output, json.dumps(normalized, ensure_ascii=False, indent=2) + "\n")
+    response = args.response.read_text(encoding="utf-8-sig")
+    normalized = normalize_contract(extract_json(response))
+    log_normalized(normalized)
+    write_text(args.output, dump(normalized))
     return 0
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    try:
-        normalized = normalize_contract(read_json(args.contract))
-    except ContractError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    write_text(args.output, json.dumps(normalized, ensure_ascii=False, indent=2) + "\n")
+    normalized = normalize_contract(read_json(args.contract))
+    log_normalized(normalized)
+    write_text(args.output, dump(normalized))
     return 0
 
 
-def main() -> int:
+def cmd_opencrab_payload(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    write_text(args.output, dump(payload))
+    return 0
+
+
+def cmd_submit(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    if args.dry_run:
+        logger.info("dry run: no network call made")
+        write_text(args.output, dump(payload))
+        return 0
+    response = submit(payload, endpoint=args.endpoint)
+    write_text(args.output, dump(response))
+    return 0
+
+
+def cmd_plan_series(args: argparse.Namespace) -> int:
+    if args.episodes < 1:
+        raise UsageError("--episodes must be at least 1, got {}".format(args.episodes))
+    brief = read_json(args.brief)
+    episodes = episode_briefs(brief, args.episodes)
+
+    rendered = []
+    for episode in episodes:
+        series = episode["series"]
+        header = "Episode {} of {} — arc role: {}\n\n".format(
+            series["episode_index"], series["episode_count"], series["arc_role"]
+        )
+        rendered.append(header + build_task(episode) + "\n" + CONTINUITY_INSTRUCTIONS)
+
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        for index, text in enumerate(rendered, start=1):
+            path = args.output / "episode_{:02d}.txt".format(index)
+            path.write_text(text, encoding="utf-8")
+        logger.info("wrote %d episode tasks to %s", len(rendered), args.output)
+    else:
+        write_text(None, "\n\n".join(rendered))
+    return 0
+
+
+def cmd_route_agent(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    requirements = requirements_from_brief(brief)
+    decision = route(requirements)
+    write_text(args.output, dump({"requirements": requirements, "routing": decision}))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     build = subparsers.add_parser("build-task", help="Create a strict OpenCrab task from a brief JSON file.")
     build.add_argument("brief", type=Path)
-    build.add_argument("--output", "-o", type=Path)
+    add_common_args(build)
     build.set_defaults(func=cmd_build_task)
 
     normalize = subparsers.add_parser("normalize-response", help="Extract and normalize JSON from a model response.")
     normalize.add_argument("response", type=Path)
-    normalize.add_argument("--output", "-o", type=Path)
+    add_common_args(normalize)
     normalize.set_defaults(func=cmd_normalize_response)
 
     validate = subparsers.add_parser("validate", help="Validate and normalize a contract JSON file.")
     validate.add_argument("contract", type=Path)
-    validate.add_argument("--output", "-o", type=Path)
+    add_common_args(validate)
     validate.set_defaults(func=cmd_validate)
 
-    args = parser.parse_args()
-    return args.func(args)
+    payload = subparsers.add_parser(
+        "opencrab-payload",
+        help="Build the OpenCrab request payload for a brief, offline.",
+    )
+    payload.add_argument("brief", type=Path)
+    add_common_args(payload)
+    payload.set_defaults(func=cmd_opencrab_payload)
+
+    send = subparsers.add_parser("submit", help="Submit a brief to the OpenCrab workflow (opt-in, needs credentials).")
+    send.add_argument("brief", type=Path)
+    send.add_argument("--endpoint", help="OpenCrab API URL. Defaults to $OPENCRAB_API_URL.")
+    send.add_argument("--dry-run", action="store_true", help="Print the payload and exit without any network call.")
+    add_common_args(send)
+    send.set_defaults(func=cmd_submit)
+
+    series = subparsers.add_parser("plan-series", help="Build one strict task per episode of a series campaign.")
+    series.add_argument("brief", type=Path)
+    series.add_argument("--episodes", type=int, required=True, help="Number of episodes in the campaign.")
+    add_common_args(series)
+    series.set_defaults(func=cmd_plan_series)
+
+    router = subparsers.add_parser("route-agent", help="Choose the agent best suited to a brief.")
+    router.add_argument("brief", type=Path)
+    add_common_args(router)
+    router.set_defaults(func=cmd_route_agent)
+
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    configure_from_args(args)
+    return run_cli(args.func, args)
 
 
 if __name__ == "__main__":

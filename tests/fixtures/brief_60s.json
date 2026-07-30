@@ -1,0 +1,26 @@
+{
+  "intake": {
+    "product": "Shared team whiteboard app",
+    "category": "b2b software",
+    "audience": "product teams at mid-size companies",
+    "platform": "youtube_in_stream",
+    "runtime_sec": 60,
+    "one_promise": "one place where the plan stops going missing",
+    "proof_asset": "",
+    "desired_joy": "relief",
+    "risk_boundary": "no performance metrics without supplied data"
+  },
+  "selected_pattern": {
+    "primary": "story_first_branded_film",
+    "secondary": "b2b_authority_relief",
+    "source_family": "award"
+  },
+  "storyboard": [
+    {"beat": "hook"},
+    {"beat": "tension"},
+    {"beat": "product_reveal"},
+    {"beat": "demo_proof"},
+    {"beat": "joy_payoff"},
+    {"beat": "cta_memory_frame"}
+  ]
+}

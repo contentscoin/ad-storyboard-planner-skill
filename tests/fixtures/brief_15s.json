@@ -1,0 +1,26 @@
+{
+  "intake": {
+    "product": "Citrus sparkling water, 350ml can",
+    "category": "beverage",
+    "audience": "office workers aged 25-34",
+    "platform": "instagram_reels",
+    "runtime_sec": 15,
+    "one_promise": "a two-second reset in the middle of a long afternoon",
+    "proof_asset": "",
+    "desired_joy": "surprise",
+    "risk_boundary": "no health or efficacy claims"
+  },
+  "selected_pattern": {
+    "primary": "delightful_twist_demo",
+    "secondary": "problem_relief",
+    "source_family": "hybrid"
+  },
+  "storyboard": [
+    {"beat": "hook"},
+    {"beat": "tension"},
+    {"beat": "product_reveal"},
+    {"beat": "demo_proof"},
+    {"beat": "joy_payoff"},
+    {"beat": "cta_memory_frame"}
+  ]
+}

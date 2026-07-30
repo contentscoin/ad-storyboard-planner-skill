@@ -1,0 +1,55 @@
+name: Validate Contract
+
+on:
+  workflow_dispatch:
+    inputs:
+      contract_path:
+        description: "Path to a single contract JSON file to validate."
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "references/**"
+      - "scripts/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate the requested contract
+        if: inputs.contract_path != ''
+        run: |
+          python scripts/storyboard_json_wrapper.py validate "${{ inputs.contract_path }}" \
+            --output "normalized-requested.json"
+
+      - name: Validate every bundled contract fixture
+        run: |
+          mkdir -p out
+          status=0
+          for file in tests/fixtures/*contract*.json; do
+            name="$(basename "$file" .json)"
+            echo "::group::$file"
+            if python scripts/storyboard_json_wrapper.py validate "$file" --output "out/$name.normalized.json"; then
+              echo "ok"
+            else
+              echo "FAILED: $file"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Upload normalized contracts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normalized-contracts
+          path: |
+            out/
+            normalized-requested.json
+          if-no-files-found: ignore

@@ -1,0 +1,287 @@
+{
+  "storyboard": [
+    {
+      "beat": "hook",
+      "timecode": "0-3s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 3
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    },
+    {
+      "beat": "tension",
+      "timecode": "3-7s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 4
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    },
+    {
+      "beat": "product_reveal",
+      "timecode": "7-12s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 5
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    },
+    {
+      "beat": "demo_proof",
+      "timecode": "12-20s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 8
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    },
+    {
+      "beat": "joy_payoff",
+      "timecode": "20-26s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 6
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    },
+    {
+      "beat": "cta_memory_frame",
+      "timecode": "26-30s",
+      "frame_anchor": "",
+      "story_function": "",
+      "visual_composition": "",
+      "character_direction": "",
+      "risk_note": "",
+      "product_cue": {
+        "visible": false,
+        "cue_type": "",
+        "role": "",
+        "prominence": ""
+      },
+      "delight_cue": {
+        "mechanism": "",
+        "linked_to_product": true,
+        "why_product_matters": ""
+      },
+      "image_prompt_block": {
+        "subject": "",
+        "context": "",
+        "composition": "",
+        "lighting": "",
+        "mood": "",
+        "negative": "no source asset, actor, line, frame, logo, costume, layout, art-direction, celebrity, thumbnail, Korean reference scene, or frame clone copying"
+      },
+      "video_prompt_block": {
+        "subject_motion": "",
+        "camera_motion": "",
+        "continuity": "",
+        "duration_sec": 4
+      },
+      "edit_decision": {
+        "cut_in": "",
+        "cut_out": "",
+        "rhythm": "",
+        "why_this_shot_next": ""
+      }
+    }
+  ],
+  "intake": {
+    "aspect_ratio": "9:16"
+  },
+  "selected_pattern": {
+    "registry_notes": []
+  },
+  "reference_evidence_summary": {},
+  "cta": {
+    "wording": "",
+    "visual_treatment": "",
+    "single_action": true
+  },
+  "assumptions": [],
+  "required_inputs": [],
+  "quality_gates": {},
+  "reference_distance_summary": "",
+  "runtime_plan": {
+    "runtime_sec": 30,
+    "preset": "30s",
+    "total_duration_sec": 30,
+    "notes": [
+      "runtime_sec missing; defaulting to the 30s preset"
+    ]
+  },
+  "platform_profile": {
+    "platform_id": "generic",
+    "aspect_ratio": "9:16",
+    "recommended_runtime_sec": [
+      15,
+      30,
+      60
+    ],
+    "max_runtime_sec": 180,
+    "hook_window_sec": 3,
+    "sound_default": "on",
+    "caption_policy": "captions recommended by default",
+    "safe_area_note": "keep key subject and text away from all four edges",
+    "cta_style": "one action only",
+    "text_render_note": "Keep Korean on-screen copy short. Composite final typography manually or render it with a Korean-safe text system; do not rely on image generation for long Korean copy.",
+    "notes": [
+      "platform missing; using the generic profile"
+    ]
+  }
+}
