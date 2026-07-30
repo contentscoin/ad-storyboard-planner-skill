@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Ad Storyboard Planner",
+  "name_for_model": "ad_storyboard_planner",
+  "description_for_human": "Plan and validate advertising storyboards with 6-beat structure, production readiness checks, and multi-episode series generation.",
+  "description_for_model": "Use this plugin to normalize storyboard contracts, build task prompts for LLMs, validate production readiness, run full validation harnesses, generate production plans, route to optimal agents, and plan multi-episode ad series. All operations work on JSON brief/contract objects.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "/plugin/openapi.yaml"
+  },
+  "logo_url": "",
+  "contact_email": "",
+  "legal_info_url": ""
+}

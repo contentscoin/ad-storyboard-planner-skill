@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Make storyboard_kit an installable pip package by adding [build-system] and [project] tables to pyproject.toml. Keep the package stdlib-only in its core, but define optional extras for the server and MCP plugins. Add console_scripts entry points for the two CLI tools.",
+  "status": "completed",
+  "steps": [
+    "Rewrite pyproject.toml to add [build-system] (hatchling) and [project] tables. Package name: ad-storyboard-planner, version from scripts/storyboard_kit/__init__.py via dynamic. Python >=3.9. No runtime dependencies for the core.",
+    "Add optional extras in pyproject.toml: [project.optional-dependencies] server = ['fastapi>=0.100', 'uvicorn[standard]>=0.20', 'pydantic>=2.0'] and mcp = ['mcp>=1.0']",
+    "Add [project.scripts] entry points: ad-storyboard-normalize = 'storyboard_kit.entry_normalize:main' and ad-storyboard = 'storyboard_kit.entry_wrapper:main'",
+    "Create scripts/storyboard_kit/entry_normalize.py that wraps the logic from scripts/normalize_storyboard_contract.py as a proper package entry point (import from relative package, call main())",
+    "Create scripts/storyboard_kit/entry_wrapper.py that wraps the logic from scripts/storyboard_json_wrapper.py as a proper package entry point",
+    "Ensure the package is discoverable: add [tool.hatch.build.targets.wheel] with packages = ['scripts/storyboard_kit'] and set the wheel package name properly so 'import storyboard_kit' works after pip install",
+    "Update __init__.py to export additional public symbols needed by server/mcp: normalize_contract, build_task, extract_json, run_harness, harness_summary, production_plan_from_contract, validate_production_readiness, requirements_from_brief, route, episode_briefs, submit_local, build_llm_prompt",
+    "Verify that `python3 scripts/run_checks.py` still passes after all changes (imports must remain stdlib-only in the core package)"
+  ],
+  "acceptance_criteria": [
+    "pyproject.toml has [build-system], [project], [project.scripts], [project.optional-dependencies]",
+    "pip install -e . succeeds in the repo",
+    "python -c 'import storyboard_kit; print(storyboard_kit.__version__)' prints 0.2.0",
+    "ad-storyboard --help and ad-storyboard-normalize --help work after install",
+    "python3 scripts/run_checks.py passes (203+ tests)"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py"
+  ],
+  "blocked_reason": null,
+  "findings": "All acceptance criteria verified: pip install -e . succeeds, both CLI entry points work (ad-storyboard --help, ad-storyboard-normalize --help), python -c 'import storyboard_kit; print(storyboard_kit.__version__)' prints 0.2.0, and all 203 tests pass. The hatch wheel config maps scripts/storyboard_kit to storyboard_kit in the installed package."
+}

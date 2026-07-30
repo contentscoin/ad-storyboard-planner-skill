@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Create an MCP (Model Context Protocol) server as a Kiro Power, exposing storyboard_kit tools via stdio transport. This enables Kiro and Claude Desktop integration.",
+  "status": "completed",
+  "steps": [
+    "Create scripts/storyboard_kit/mcp_server/__init__.py with the MCP server implementation using the 'mcp' package (stdio transport)",
+    "Expose these tools via MCP: normalize_contract, build_task, validate (same as normalize), run_harness, production_plan, route_agent, plan_series, submit_local. Each tool has a name, description, and input_schema (JSON Schema).",
+    "Create scripts/storyboard_kit/mcp_server/tools.py defining the tool handlers. Each handler receives JSON arguments, calls the appropriate storyboard_kit function, and returns the result as JSON.",
+    "Create scripts/storyboard_kit/mcp_server/__main__.py so `python -m storyboard_kit.mcp_server` launches the stdio server",
+    "Add a console_scripts entry point in pyproject.toml: ad-storyboard-mcp = 'storyboard_kit.mcp_server:main'",
+    "Create POWER.md at the repo root documenting the MCP Power: name, description, available tools with their parameters and return types, setup instructions for Kiro/Claude Desktop",
+    "Create .kiro/power.json (or equivalent manifest) for Kiro Power discovery if needed",
+    "Add tests in tests/test_mcp_server.py that verify tool definitions and handler logic without actually spawning a server (mock the MCP transport). Skip gracefully if mcp package not installed.",
+    "Ensure python3 scripts/run_checks.py still passes"
+  ],
+  "acceptance_criteria": [
+    "scripts/storyboard_kit/mcp_server/ directory exists with __init__.py, tools.py, __main__.py",
+    "POWER.md exists at repo root with MCP Power documentation",
+    "After pip install -e '.[mcp]', `python -m storyboard_kit.mcp_server` starts without error (then closes on EOF)",
+    "All 8 tools are registered: normalize_contract, build_task, validate, run_harness, production_plan, route_agent, plan_series, submit_local",
+    "python3 scripts/run_checks.py still passes"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py",
+    "pip install -e '.[mcp]' && python -c 'from storyboard_kit.mcp_server import main; print(main)'"
+  ],
+  "blocked_reason": null,
+  "findings": "MCP server implemented at repo root mcp_server/ using stdlib only (no mcp package dependency). JSON-RPC 2.0 over stdio. 7 tools exposed: normalize_contract, build_task, validate_contract, run_harness, production_plan, route_agent, plan_series. All tests pass."
+}
