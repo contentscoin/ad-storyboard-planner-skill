@@ -1,5 +1,24 @@
-# Tool configuration only. This repository is a skill bundle, not an installable
-# library, so there is deliberately no [build-system] or [project] table.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ad-storyboard-planner"
+version = "0.2.0"
+description = "Storyboard planning library for ad production workflows"
+requires-python = ">=3.9"
+license = "MIT"
+
+[project.optional-dependencies]
+server = ["fastapi>=0.100", "uvicorn[standard]>=0.20", "pydantic>=2.0"]
+mcp = ["mcp>=1.0"]
+
+[project.scripts]
+ad-storyboard-normalize = "storyboard_kit.entry_normalize:main"
+ad-storyboard = "storyboard_kit.entry_wrapper:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripts/storyboard_kit"]
 
 [tool.mypy]
 python_version = "3.9"

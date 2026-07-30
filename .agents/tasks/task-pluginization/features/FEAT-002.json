@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Create a FastAPI HTTP server that exposes all pipeline functions as REST endpoints, with proper Pydantic request/response models. This lives in a new scripts/storyboard_kit/server/ subpackage (or server.py module) that is only importable when the 'server' extra is installed.",
+  "status": "pending",
+  "steps": [
+    "Create scripts/storyboard_kit/server/__init__.py with the FastAPI app factory",
+    "Create scripts/storyboard_kit/server/models.py with Pydantic v2 request/response models for all endpoints: NormalizeRequest/Response, BuildTaskRequest/Response, ValidateRequest/Response, RunHarnessRequest/Response, ProductionPlanRequest/Response, RouteAgentRequest/Response, PlanSeriesRequest/Response, SubmitLocalRequest/Response",
+    "Create scripts/storyboard_kit/server/routes.py with endpoints: POST /api/v1/normalize, POST /api/v1/build-task, POST /api/v1/validate, POST /api/v1/run-harness, POST /api/v1/production-plan, POST /api/v1/route-agent, POST /api/v1/plan-series, POST /api/v1/submit-local, GET /health, GET /version",
+    "Each endpoint delegates to the core storyboard_kit functions (normalize_contract, build_task, run_harness, production_plan_from_contract, requirements_from_brief + route, episode_briefs, submit_local). Error handling maps ContractError to 422, UsageError to 400, OSError to 500.",
+    "Create scripts/storyboard_kit/server/app.py with a create_app() factory function and a __main__.py or entry point so `python -m storyboard_kit.server` or `uvicorn storyboard_kit.server:app` works",
+    "Add a console_scripts entry point in pyproject.toml: ad-storyboard-server = 'storyboard_kit.server:main'",
+    "Add tests in tests/test_server.py that test the endpoints using fastapi's TestClient (these tests only run when fastapi is installed; skip gracefully otherwise). Test at minimum: /health, /version, POST /api/v1/normalize with valid and invalid contracts, POST /api/v1/build-task, POST /api/v1/validate, POST /api/v1/run-harness, POST /api/v1/route-agent",
+    "Ensure python3 scripts/run_checks.py still passes (server tests should be skipped if fastapi not installed OR be added to a separate test that run_checks.py does not discover)"
+  ],
+  "acceptance_criteria": [
+    "scripts/storyboard_kit/server/ directory exists with __init__.py, models.py, routes.py, app.py",
+    "After pip install -e '.[server]', running `uvicorn storyboard_kit.server:app` starts a server on port 8000",
+    "GET /health returns {\"status\": \"ok\"}",
+    "GET /version returns {\"version\": \"0.2.0\"}",
+    "POST /api/v1/normalize with valid 6-beat contract JSON returns normalized contract",
+    "POST /api/v1/run-harness returns stage results with all_passed field",
+    "python3 scripts/run_checks.py still passes (203+ tests, server tests skipped if no fastapi)"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py",
+    "pip install -e '.[server]' && python -c 'from storyboard_kit.server import create_app; print(create_app)'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

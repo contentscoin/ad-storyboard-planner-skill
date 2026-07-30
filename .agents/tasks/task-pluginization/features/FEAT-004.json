@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Create the OpenAI Plugin manifest (ai-plugin.json) and OpenAPI 3.0 specification (openapi.yaml) that maps to the FastAPI server endpoints. Also create Docker deployment files (Dockerfile + docker-compose.yml) for the FastAPI server.",
+  "status": "pending",
+  "steps": [
+    "Create openapi.yaml at repo root with OpenAPI 3.0 spec documenting all /api/v1/* endpoints from FEAT-002. Include proper schemas, request bodies, response types, error codes (400, 422, 500).",
+    "Create ai-plugin.json at repo root following the OpenAI plugin manifest spec: schema_version, name_for_human (Ad Storyboard Planner), name_for_model (ad_storyboard_planner), description_for_human, description_for_model, auth (none or service_http), api (type: openapi, url pointing to /openapi.yaml)",
+    "Create Dockerfile at repo root: multi-stage build. Stage 1 (builder): python:3.9-slim, copy source, pip install with [server] extra. Stage 2 (runtime): python:3.9-slim, copy installed packages, expose port 8000, CMD uvicorn. Keep the image small.",
+    "Create docker-compose.yml at repo root: single service 'api' building from Dockerfile, port mapping 8000:8000, health check on /health, environment variables for optional LLM backend config",
+    "Add a /openapi.yaml static file serve route in the FastAPI server so the OpenAI plugin can fetch it at runtime",
+    "Ensure python3 scripts/run_checks.py still passes"
+  ],
+  "acceptance_criteria": [
+    "openapi.yaml exists and is valid OpenAPI 3.0 with all endpoints documented",
+    "ai-plugin.json exists with correct schema_version, names, and api reference",
+    "Dockerfile exists with multi-stage build, installs ad-storyboard-planner[server]",
+    "docker-compose.yml exists with proper service definition and health check",
+    "python3 scripts/run_checks.py still passes"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py",
+    "python3 -c \"import json; json.load(open('ai-plugin.json')); print('ai-plugin.json valid')\"",
+    "python3 -c \"import json, sys; sys.path.insert(0,'scripts'); from storyboard_kit.server import create_app; print('server importable')\""
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
