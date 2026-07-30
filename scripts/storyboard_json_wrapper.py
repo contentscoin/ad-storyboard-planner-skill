@@ -23,7 +23,11 @@ from storyboard_kit.agent_router import requirements_from_brief, route
 from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
+from storyboard_kit.harness import harness_summary, run_harness
+from storyboard_kit.i18n import brief_is_korean
 from storyboard_kit.opencrab import build_payload, submit
+from storyboard_kit.llm_backend import build_llm_prompt, submit_local
+from storyboard_kit.production import production_plan_from_contract, validate_production_readiness
 from storyboard_kit.series import CONTINUITY_INSTRUCTIONS, episode_briefs
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
@@ -96,6 +100,19 @@ def cmd_submit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_submit_local(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    if args.dry_run:
+        logger.info("dry run: printing LLM prompt without invoking")
+        prompt = build_llm_prompt(payload)
+        write_text(args.output, prompt)
+        return 0
+    response = submit_local(payload, llm_cmd=args.llm_cmd)
+    write_text(args.output, dump(response))
+    return 0
+
+
 def cmd_plan_series(args: argparse.Namespace) -> int:
     if args.episodes < 1:
         raise UsageError("--episodes must be at least 1, got {}".format(args.episodes))
@@ -127,6 +144,40 @@ def cmd_route_agent(args: argparse.Namespace) -> int:
     decision = route(requirements)
     write_text(args.output, dump({"requirements": requirements, "routing": decision}))
     return 0
+
+
+def cmd_production_plan(args: argparse.Namespace) -> int:
+    contract = normalize_contract(read_json(args.contract))
+    plan = production_plan_from_contract(contract)
+    write_text(args.output, dump({"stages": plan}))
+    return 0
+
+
+def cmd_run_harness(args: argparse.Namespace) -> int:
+    brief = read_json(args.contract)
+    # Normalize first so default fields are populated for validation
+    try:
+        brief = normalize_contract(brief)
+    except ContractError as exc:
+        logger.warning(
+            "normalization failed before harness run; later stage failures "
+            "may be secondary: %s",
+            exc,
+        )
+    results = run_harness(brief)
+    all_passed = all(r.get("passed", False) for r in results)
+    # Detect Korean for summary language using the shared utility
+    korean = brief_is_korean(brief)
+    summary = harness_summary(results, korean=korean)
+    output = {"stages": results, "summary": summary, "all_passed": all_passed}
+    write_text(args.output, dump(output))
+    if args.verbose:
+        for result in results:
+            status = "PASS" if result["passed"] else "FAIL"
+            logger.info("[%s] %s: %s", status, result["stage"], result["detail"])
+    if all_passed:
+        return 0
+    return 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -163,6 +214,18 @@ def build_parser() -> argparse.ArgumentParser:
     add_common_args(send)
     send.set_defaults(func=cmd_submit)
 
+    send_local = subparsers.add_parser(
+        "submit-local",
+        help="Submit a brief to a locally installed LLM (needs OPENCRAB_LLM_CMD or --llm-cmd).",
+    )
+    send_local.add_argument("brief", type=Path)
+    send_local.add_argument("--llm-cmd", help="LLM command to run. Defaults to $OPENCRAB_LLM_CMD.")
+    send_local.add_argument(
+        "--dry-run", action="store_true", help="Print the formatted LLM prompt and exit without invoking."
+    )
+    add_common_args(send_local)
+    send_local.set_defaults(func=cmd_submit_local)
+
     series = subparsers.add_parser("plan-series", help="Build one strict task per episode of a series campaign.")
     series.add_argument("brief", type=Path)
     series.add_argument("--episodes", type=int, required=True, help="Number of episodes in the campaign.")
@@ -173,6 +236,16 @@ def build_parser() -> argparse.ArgumentParser:
     router.add_argument("brief", type=Path)
     add_common_args(router)
     router.set_defaults(func=cmd_route_agent)
+
+    prod = subparsers.add_parser("production-plan", help="Generate a structured production plan from a contract.")
+    prod.add_argument("contract", type=Path)
+    add_common_args(prod)
+    prod.set_defaults(func=cmd_production_plan)
+
+    harness = subparsers.add_parser("run-harness", help="Run the full planning harness on a brief/contract.")
+    harness.add_argument("contract", type=Path)
+    add_common_args(harness)
+    harness.set_defaults(func=cmd_run_harness)
 
     return parser
 

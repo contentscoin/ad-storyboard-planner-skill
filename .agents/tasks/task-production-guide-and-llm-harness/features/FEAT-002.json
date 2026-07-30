@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Create a step-by-step production guide (references/production-guide.md) documenting the full pipeline from storyboard contract to final ad output. Also create a production pipeline module (scripts/storyboard_kit/production.py) that provides programmatic production stage tracking and validation, plus a CLI subcommand 'production-plan' that generates a structured production checklist from a validated contract.",
+  "status": "completed",
+  "steps": [
+    "Create references/production-guide.md as a comprehensive Korean/English production guide covering all stages: (1) Planning/Briefing - brief JSON creation, pattern selection, agent routing. (2) Storyboard Generation - using build-task or submit-local to generate the storyboard contract. (3) Contract Validation - normalize-response and validate commands. (4) Image Generation - using image_prompt_block fields to drive image generators (subject, context, composition, lighting, mood, negative). (5) Video Generation - using video_prompt_block fields for video generation (subject_motion, camera_motion, continuity, duration_sec). (6) Edit/Compositing - using edit_decision fields for timeline assembly (cut_in, cut_out, rhythm, why_this_shot_next). (7) Quality Review - applying quality-gates.md checks. (8) Final Export - platform-specific export settings from platform profiles. Document environment variables, CLI commands at each stage, expected inputs/outputs, and common pitfalls.",
+    "Create scripts/storyboard_kit/production.py with: (1) PRODUCTION_STAGES tuple defining the ordered stages: 'briefing', 'storyboard_generation', 'contract_validation', 'image_generation', 'video_generation', 'compositing', 'quality_review', 'final_export'. (2) A ProductionPlan class (or function production_plan_from_contract(contract)) that takes a validated contract and returns a list of stage dicts, each with: stage name, status (pending), inputs needed, outputs expected, commands to run, and per-beat breakdown for image/video/edit stages. (3) A validate_production_readiness(contract) function that checks whether a contract has all required fields for each production stage and returns a readiness report.",
+    "Add 'production-plan' subcommand to scripts/storyboard_json_wrapper.py: (1) Takes a contract JSON path. (2) Validates it (normalize_contract). (3) Generates the production plan JSON. (4) Outputs to stdout or --output path. Follow existing CLI patterns.",
+    "Create tests/test_production.py with tests: (1) production_plan_from_contract produces exactly len(PRODUCTION_STAGES) stages. (2) Each stage has the required keys (name, status, inputs, outputs, commands). (3) Image generation stage has 6 entries (one per beat). (4) Video generation stage has 6 entries. (5) validate_production_readiness returns all-ready for a fully normalized contract. (6) validate_production_readiness flags missing prompt blocks. (7) The CLI subcommand 'production-plan' exits 0 on a valid contract. (8) Korean brief produces Korean-language guidance in the plan.",
+    "Update SKILL.md to document the production-plan subcommand and reference the production guide."
+  ],
+  "acceptance_criteria": [
+    "python3 scripts/run_checks.py passes with 0 failures",
+    "references/production-guide.md exists and covers all 8 production stages",
+    "Running 'python3 scripts/storyboard_json_wrapper.py production-plan tests/fixtures/minimal_contract.json' exits 0 and produces valid JSON with 8 stages",
+    "Each stage in the production plan has name, status, inputs, outputs, commands keys",
+    "No third-party imports in any script under scripts/"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py",
+    "python3 scripts/storyboard_json_wrapper.py production-plan tests/fixtures/minimal_contract.json"
+  ],
+  "blocked_reason": null,
+  "findings": "All 193 tests pass (24 new). production-plan subcommand normalizes the contract before generating the plan, so it works on both raw briefs and pre-normalized contracts. Korean detection reuses the _looks_korean pattern from agent_router.py."
+}

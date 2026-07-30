@@ -7,6 +7,9 @@ restate them for humans and a test guards against drift.
 Submission is deliberately opt-in and uses only ``urllib.request`` from the
 standard library. No test ever touches the network: ``--dry-run`` prints the
 payload and stops.
+
+A local LLM backend is available when ``OPENCRAB_LLM_CMD`` is set.  See
+``llm_backend.py`` for details.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from .errors import ContractError, UsageError
+from .llm_backend import ENV_LLM_CMD, submit_local  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
@@ -120,3 +124,20 @@ def submit(
     if not isinstance(data, dict):
         raise ContractError("OpenCrab response must be a JSON object")
     return data
+
+
+def resolve_backend() -> str:
+    """Determine which submission backend is available.
+
+    Returns ``'local'`` when ``OPENCRAB_LLM_CMD`` is set, ``'remote'`` when
+    ``OPENCRAB_API_URL`` is set, or raises ``UsageError`` when neither is
+    configured.
+    """
+    if os.environ.get(ENV_LLM_CMD):
+        return "local"
+    if os.environ.get(ENV_ENDPOINT):
+        return "remote"
+    raise UsageError(
+        "No submission backend configured. Set {} for a local LLM or {} for the "
+        "remote API.".format(ENV_LLM_CMD, ENV_ENDPOINT)
+    )

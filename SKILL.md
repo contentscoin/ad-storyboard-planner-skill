@@ -117,8 +117,12 @@ Use strict contract mode when the output will feed another tool, agent, OpenCrab
 - Run `python scripts/normalize_storyboard_contract.py input.json --output normalized.json` when a JSON file already exists and only needs validation/default filling.
 - Run `python scripts/storyboard_json_wrapper.py opencrab-payload brief.json` to build the OpenCrab request body offline.
 - Run `python scripts/storyboard_json_wrapper.py submit brief.json --dry-run` to inspect the submission without any network call. A real submit needs `OPENCRAB_API_URL` and `OPENCRAB_API_TOKEN`.
+- Run `python scripts/storyboard_json_wrapper.py submit-local brief.json --dry-run` to inspect the LLM prompt without invoking. A real submit-local needs `OPENCRAB_LLM_CMD` or `--llm-cmd`.
+- Run `python scripts/storyboard_json_wrapper.py submit-local brief.json` to generate a storyboard via a locally installed LLM (e.g. `ollama run mistral`). Set `OPENCRAB_LLM_CMD` or pass `--llm-cmd`.
 - Run `python scripts/storyboard_json_wrapper.py plan-series brief.json --episodes 3 --output episodes/` to build one strict task per episode.
 - Run `python scripts/storyboard_json_wrapper.py route-agent brief.json` to see the routing decision and its reason.
+- Run `python scripts/storyboard_json_wrapper.py production-plan contract.json` to generate a structured production plan with per-beat breakdowns for image, video, and compositing stages. See `references/production-guide.md` for the full step-by-step production workflow.
+- Run `python scripts/storyboard_json_wrapper.py run-harness contract.json` to run the full planning harness pipeline. Validates intake fields, pattern selection, beat structure, normalization, quality gates, and production handoff readiness. Outputs JSON with per-stage pass/fail results, a human-readable summary (Korean when the brief is Korean), and an overall `all_passed` flag. Exits 0 if all stages pass, 1 if any stage fails.
 
 Both scripts write contract JSON to stdout and logs to stderr, so output stays pipeable. Use `-v` for info logs, `-q` to silence them, and `--log-format json` for machine-readable logs.
 

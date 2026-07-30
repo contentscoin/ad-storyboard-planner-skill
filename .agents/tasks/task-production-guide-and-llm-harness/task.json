@@ -1,0 +1,14 @@
+{
+  "task_id": "task-production-guide-and-llm-harness",
+  "task_description": "Three enhancements: (1) Refactor OpenCrab to use local LLM instead of external HTTP API, (2) Create step-by-step production guide from planning to final ad output, (3) Enhance the planning harness with stage-level orchestration and validation",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "203 tests pass (58 new), all 3 CLI subcommands verified, no third-party imports"
+  }
+}
