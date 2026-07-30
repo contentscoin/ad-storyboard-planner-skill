@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Refactor OpenCrab submission to use a local LLM invocation path instead of the external HTTP API. The user said the OpenCrab API should leverage a locally installed LLM. Add a new LLM backend module (scripts/storyboard_kit/llm_backend.py) with a subprocess/stdin-based invocation interface that calls a local LLM command (configurable via OPENCRAB_LLM_CMD env var). Modify opencrab.py to support both the legacy HTTP path and the new local LLM path, defaulting to the local LLM when OPENCRAB_LLM_CMD is set. Add a new CLI subcommand 'submit-local' to storyboard_json_wrapper.py. Add comprehensive tests.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create scripts/storyboard_kit/llm_backend.py with: (1) a function invoke_local_llm(prompt, config) that uses subprocess.run to call a local LLM command (from OPENCRAB_LLM_CMD env var, e.g. 'ollama run mistral'), passing the prompt via stdin and capturing stdout as the response. (2) A function build_llm_prompt(payload) that formats the OpenCrab payload into a prompt string suitable for a local LLM. (3) Error handling that raises ContractError on non-zero exit or unparseable response. (4) A parse_llm_response(raw_output) function that extracts JSON from the LLM output (reusing extract_json from tasks.py).",
     "Modify scripts/storyboard_kit/opencrab.py: (1) Add ENV_LLM_CMD = 'OPENCRAB_LLM_CMD' constant. (2) Add a submit_local(payload, llm_cmd=None, timeout=120) function that resolves the LLM command from the argument or env var, formats the prompt, invokes the local LLM, and returns the parsed JSON response. (3) Keep the existing submit() function unchanged for backward compatibility. (4) Add a resolve_backend() function that returns 'local' if OPENCRAB_LLM_CMD is set, 'remote' if OPENCRAB_API_URL is set, or raises UsageError if neither is available.",
@@ -24,5 +24,5 @@
     "OPENCRAB_LLM_CMD=echo python3 scripts/storyboard_json_wrapper.py submit-local tests/fixtures/brief_korean_reels.json --dry-run"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 169 tests pass (24 new tests added). The submit-local --dry-run works without OPENCRAB_LLM_CMD set. printf-based mock successfully tests the full pipeline end-to-end."
 }
