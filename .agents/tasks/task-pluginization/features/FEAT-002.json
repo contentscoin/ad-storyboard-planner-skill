@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Create a FastAPI HTTP server that exposes all pipeline functions as REST endpoints, with proper Pydantic request/response models. This lives in a new scripts/storyboard_kit/server/ subpackage (or server.py module) that is only importable when the 'server' extra is installed.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create scripts/storyboard_kit/server/__init__.py with the FastAPI app factory",
     "Create scripts/storyboard_kit/server/models.py with Pydantic v2 request/response models for all endpoints: NormalizeRequest/Response, BuildTaskRequest/Response, ValidateRequest/Response, RunHarnessRequest/Response, ProductionPlanRequest/Response, RouteAgentRequest/Response, PlanSeriesRequest/Response, SubmitLocalRequest/Response",
@@ -27,5 +27,5 @@
     "pip install -e '.[server]' && python -c 'from storyboard_kit.server import create_app; print(create_app)'"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All acceptance criteria verified: pip install -e '.[server]' succeeds, 'from storyboard_kit.server import create_app' works, uvicorn storyboard_kit.server:app starts on port 8000, /health returns {status: ok}, /version returns {version: 0.2.0}, POST /api/v1/normalize returns normalized contract, POST /api/v1/run-harness returns all_passed. All 215 tests pass with 0 skipped (server tests run when fastapi is installed, skip gracefully otherwise). httpx needed for TestClient."
 }
