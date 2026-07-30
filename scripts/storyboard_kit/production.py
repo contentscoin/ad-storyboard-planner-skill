@@ -11,7 +11,7 @@ import copy
 from typing import Any, Dict, List, Tuple
 
 from .contract import normalize_contract
-from .i18n import looks_korean as _looks_korean
+from .i18n import brief_is_korean as _brief_is_korean
 
 PRODUCTION_STAGES: Tuple[str, ...] = (
     "briefing",
@@ -30,14 +30,8 @@ _EDIT_KEYS = ("cut_in", "cut_out", "rhythm", "why_this_shot_next")
 
 
 def _contract_is_korean(contract: Dict[str, Any]) -> bool:
-    """Detect Korean content in intake values."""
-    intake = contract.get("intake")
-    if not isinstance(intake, dict):
-        return False
-    for value in intake.values():
-        if _looks_korean(value):
-            return True
-    return False
+    """Detect Korean content in intake values or language field."""
+    return _brief_is_korean(contract)
 
 
 def _stage_label(stage: str, korean: bool) -> str:

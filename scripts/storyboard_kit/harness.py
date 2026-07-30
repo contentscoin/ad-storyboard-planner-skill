@@ -16,7 +16,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .contract import normalize_contract
 from .errors import ContractError
-from .i18n import brief_is_korean as _brief_is_korean, looks_korean as _looks_korean
 from .patterns import check_pattern_fit, get_pattern
 
 logger = logging.getLogger(__name__)
