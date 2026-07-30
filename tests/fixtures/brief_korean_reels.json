@@ -1,0 +1,35 @@
+{
+  "intake": {
+    "product": "시트러스 탄산수 350ml 캔",
+    "category": "beverage",
+    "audience": "25-34세 사무직",
+    "platform": "릴스",
+    "runtime_sec": 30,
+    "one_promise": "긴 오후 한가운데의 2초 리셋",
+    "proof_asset": "",
+    "desired_joy": "surprise",
+    "risk_boundary": "건강 및 효능 주장 금지"
+  },
+  "selected_pattern": {
+    "primary": "delightful_twist_demo",
+    "secondary": "problem_relief",
+    "source_family": "hybrid"
+  },
+  "series": {
+    "campaign_id": "afternoon-reset",
+    "episode_count": 3,
+    "continuity_anchors": [
+      "같은 오픈 오피스 책상 코너",
+      "마른 책상 화분",
+      "캔 따는 소리"
+    ]
+  },
+  "storyboard": [
+    {"beat": "hook"},
+    {"beat": "tension"},
+    {"beat": "product_reveal"},
+    {"beat": "demo_proof"},
+    {"beat": "joy_payoff"},
+    {"beat": "cta_memory_frame"}
+  ]
+}
