@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Tuple
 
 from .coerce import as_dict, ensure_int, ensure_str
 from .errors import ContractError
+from .platforms import resolve_platform
 from .runtime import RUNTIME_PRESETS, preset_label, resolve_beat_plan
 
 logger = logging.getLogger(__name__)
@@ -71,6 +72,19 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
     beat_plan, runtime_sec, runtime_warnings = resolve_beat_plan(intake.get("runtime_sec"))
     warnings.extend(runtime_warnings)
 
+    platform_id, platform_profile, platform_warnings = resolve_platform(intake.get("platform"))
+    warnings.extend(platform_warnings)
+    if not intake.get("aspect_ratio"):
+        intake["aspect_ratio"] = platform_profile["aspect_ratio"]
+    max_runtime = platform_profile["max_runtime_sec"]
+    if runtime_sec > max_runtime:
+        platform_warnings.append(
+            "runtime {}s exceeds the {}s maximum for {}; plan a cutdown or change placement".format(
+                runtime_sec, max_runtime, platform_id
+            )
+        )
+        warnings.append(platform_warnings[-1])
+
     for index, beat in enumerate(storyboard):
         if not isinstance(beat, dict):
             raise ContractError("storyboard[{}] must be an object".format(index))
@@ -100,6 +114,11 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
         "total_duration_sec": sum(duration for _, _, duration in beat_plan),
         "notes": list(runtime_warnings),
     }
+
+    platform_block = {"platform_id": platform_id}
+    platform_block.update(platform_profile)
+    platform_block["notes"] = list(platform_warnings)
+    contract["platform_profile"] = platform_block
 
     for message in warnings:
         logger.warning("%s", message)

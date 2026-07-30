@@ -241,7 +241,9 @@
       }
     }
   ],
-  "intake": {},
+  "intake": {
+    "aspect_ratio": "9:16"
+  },
   "selected_pattern": {},
   "reference_evidence_summary": {},
   "cta": {
@@ -259,6 +261,25 @@
     "total_duration_sec": 30,
     "notes": [
       "runtime_sec missing; defaulting to the 30s preset"
+    ]
+  },
+  "platform_profile": {
+    "platform_id": "generic",
+    "aspect_ratio": "9:16",
+    "recommended_runtime_sec": [
+      15,
+      30,
+      60
+    ],
+    "max_runtime_sec": 180,
+    "hook_window_sec": 3,
+    "sound_default": "on",
+    "caption_policy": "captions recommended by default",
+    "safe_area_note": "keep key subject and text away from all four edges",
+    "cta_style": "one action only",
+    "text_render_note": "Keep Korean on-screen copy short. Composite final typography manually or render it with a Korean-safe text system; do not rely on image generation for long Korean copy.",
+    "notes": [
+      "platform missing; using the generic profile"
     ]
   }
 }
