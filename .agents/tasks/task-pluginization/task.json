@@ -1,7 +1,7 @@
 {
   "task_id": "task-pluginization",
   "task_description": "Pluginize ad-storyboard-planner-skill into pip package + FastAPI server + MCP server (Kiro Power) + OpenAI Plugin + Docker deployment. All five integration surfaces from the same stdlib-only core.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
   "blocked_reason": null
 }

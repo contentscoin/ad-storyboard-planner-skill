@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Create the OpenAI Plugin manifest (ai-plugin.json) and OpenAPI 3.0 specification (openapi.yaml) that maps to the FastAPI server endpoints. Also create Docker deployment files (Dockerfile + docker-compose.yml) for the FastAPI server.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Create openapi.yaml at repo root with OpenAPI 3.0 spec documenting all /api/v1/* endpoints from FEAT-002. Include proper schemas, request bodies, response types, error codes (400, 422, 500).",
     "Create ai-plugin.json at repo root following the OpenAI plugin manifest spec: schema_version, name_for_human (Ad Storyboard Planner), name_for_model (ad_storyboard_planner), description_for_human, description_for_model, auth (none or service_http), api (type: openapi, url pointing to /openapi.yaml)",
@@ -24,5 +24,5 @@
     "python3 -c \"import json, sys; sys.path.insert(0,'scripts'); from storyboard_kit.server import create_app; print('server importable')\""
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Created plugin/ai-plugin.json (OpenAI manifest), plugin/openapi.yaml (OpenAPI 3.0.3 with all 10 endpoints), Dockerfile (multi-stage python:3.9-slim), docker-compose.yml (storyboard-planner service with healthcheck), .dockerignore. All 215 tests pass."
 }
