@@ -3,6 +3,14 @@
 When ``OPENCRAB_LLM_CMD`` is set (e.g. ``ollama run mistral``), the skill can
 generate storyboard contracts without touching the network.  The command
 receives the formatted prompt on stdin and must write its response to stdout.
+
+Trust boundary
+--------------
+``OPENCRAB_LLM_CMD`` (or ``--llm-cmd``) is treated as an operator-controlled
+value.  It MUST NOT be populated from untrusted sources (web forms, webhook
+payloads, network-fetched config files).  The value is split with
+``shlex.split`` and executed without a shell, which blocks injection
+metacharacters but does not substitute for input validation at the call site.
 """
 
 from __future__ import annotations
@@ -10,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shlex
 import subprocess
 from typing import Any, Dict, Optional
 
@@ -82,13 +91,22 @@ def invoke_local_llm(
 
     Returns the raw stdout text from the command.  Raises ``ContractError`` when
     the command exits with a non-zero code.
+
+    The command string is split with :func:`shlex.split` and executed without a
+    shell to prevent injection via metacharacters.
     """
     cmd = resolve_llm_cmd(llm_cmd)
     logger.info("invoking local LLM: %s", cmd)
     try:
+        argv = shlex.split(cmd)
+    except ValueError as exc:
+        raise ContractError(
+            "Cannot parse LLM command {!r}: {}".format(cmd, exc)
+        ) from exc
+    try:
         result = subprocess.run(
-            cmd,
-            shell=True,
+            argv,
+            shell=False,
             input=prompt,
             capture_output=True,
             text=True,

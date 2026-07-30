@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Enhance the planning harness: add a pipeline orchestrator module (scripts/storyboard_kit/harness.py) that chains the full planning workflow stages (briefing parse, pattern selection validation, beat generation, normalization, quality gates, production handoff) with stage-level reporting, validation between stages, and a CLI subcommand 'run-harness' that executes the full pipeline on a brief and reports pass/fail per stage. Also add a harness validation fixture and integration-style tests.",
+  "status": "completed",
+  "steps": [
+    "Create scripts/storyboard_kit/harness.py with: (1) HARNESS_STAGES tuple: 'intake_parse', 'pattern_validation', 'beat_generation', 'normalization', 'quality_gate_check', 'production_handoff'. (2) A HarnessResult dataclass-style dict with fields: stage, passed (bool), detail (str), warnings (list). (3) A run_harness(brief, options=None) function that runs each stage sequentially: intake_parse validates required brief fields exist; pattern_validation checks the pattern against the registry; beat_generation verifies 6 beats are present and properly structured; normalization calls normalize_contract; quality_gate_check validates the quality gates meet minimums; production_handoff checks the contract is ready for production (all prompt blocks are objects with required keys). Returns a list of HarnessResult dicts. (4) A function harness_summary(results) that produces a human-readable (Korean when brief is Korean) summary string.",
+    "Add 'run-harness' subcommand to scripts/storyboard_json_wrapper.py: (1) Takes a brief/contract JSON path. (2) Runs run_harness(). (3) Outputs JSON with stage results to stdout. (4) Exits 0 if all stages pass, 1 if any fails. (5) With -v flag, also logs per-stage detail to stderr.",
+    "Create tests/test_harness.py with tests: (1) run_harness on a fully valid brief/contract (brief_korean_reels.json after normalization) passes all stages. (2) run_harness on a brief missing intake fields fails at intake_parse. (3) run_harness on a contract with 5 beats fails at beat_generation. (4) run_harness on a contract with string prompt blocks fails at production_handoff. (5) run_harness on a contract with quality gates below minimum fails at quality_gate_check. (6) harness_summary produces Korean output for Korean briefs. (7) CLI 'run-harness' on minimal_contract.json exits 0. (8) CLI 'run-harness' on a broken contract exits 1.",
+    "Create tests/fixtures/brief_harness_incomplete.json as a fixture with missing intake fields for testing harness failure paths.",
+    "Update SKILL.md to document the run-harness subcommand in the Strict Contract Mode section."
+  ],
+  "acceptance_criteria": [
+    "python3 scripts/run_checks.py passes with 0 failures",
+    "Running 'python3 scripts/storyboard_json_wrapper.py run-harness tests/fixtures/minimal_contract.json' exits 0 and produces JSON with 6 stage results all showing passed=true",
+    "Running run-harness on a contract with only 5 beats exits 1",
+    "harness_summary for a Korean brief produces Korean text",
+    "No third-party imports in any script under scripts/"
+  ],
+  "verification": [
+    "python3 scripts/run_checks.py",
+    "python3 scripts/storyboard_json_wrapper.py run-harness tests/fixtures/minimal_contract.json"
+  ],
+  "blocked_reason": null,
+  "findings": "The harness treats empty/absent optional metadata blocks (intake, selected_pattern, quality_gates) as valid skeleton states that pass with warnings, since minimal_contract.json has no intake or pattern data. The CLI normalizes the contract before running the harness so that prompt blocks are populated with defaults. The production_handoff stage checks for key presence in prompt block dicts rather than truthy values, since normalization fills in empty strings as defaults. All 203 tests pass. Post-review fixes applied: shell injection mitigated via shlex.split, normalization failure logged as warning, _looks_korean deduplicated to i18n.py, duration budget check added to validate_production_readiness, CLI Korean detection uses shared brief_is_korean."
+}

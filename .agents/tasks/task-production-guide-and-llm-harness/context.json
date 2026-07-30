@@ -1,0 +1,29 @@
+{
+  "project_type": "Python skill/tool package for ad storyboard planning with CLI scripts",
+  "language": "Python 3.9",
+  "build_system": "No build system - stdlib-only scripts run directly. pyproject.toml for metadata only.",
+  "test_framework": "stdlib unittest, discovered via scripts/run_checks.py which byte-compiles scripts/ then runs unittest discover",
+  "build_command": "python3 -c \"import compileall; compileall.compile_dir('scripts/', quiet=1, force=True)\"",
+  "test_command": "python3 scripts/run_checks.py",
+  "verification_instructions": "Run python3 scripts/run_checks.py from the repo root. Must exit 0 with all PASS. No third-party packages allowed.",
+  "snapshot_or_generated_files": "tests/fixtures/expected_minimal_normalized.json is generated via: python3 scripts/normalize_storyboard_contract.py tests/fixtures/minimal_contract.json --output tests/fixtures/expected_minimal_normalized.json",
+  "setup_instructions": "No setup needed. Python 3.9 stdlib only. scripts/ on sys.path via tests/__init__.py.",
+  "environment_constraints": "stdlib-only (no pip packages in runtime). Tests use subprocess to call scripts. All JSON data, no YAML parsing. from __future__ import annotations required. No PEP 604/585 at runtime. Exit codes: 0/1/2/3.",
+  "contribution_requirements": "AGENTS.md rules: exactly 6 beats invariant, prompt blocks always objects, cta.single_action true, contract JSON stdout / logs stderr, Korean users get Korean, patterns.json is source of truth, no network in tests.",
+  "key_patterns": "CLI shim pattern: thin scripts importing from storyboard_kit. Errors mapped via cli.run_cli. Data loaded with caching (_CACHE dict). Tests use subprocess (run_script helper) for CLI tests, direct imports for unit tests. Environment variables for opt-in features (OPENCRAB_API_URL, OPENCRAB_API_TOKEN).",
+  "relevant_files": [
+    "scripts/storyboard_kit/opencrab.py",
+    "scripts/storyboard_kit/tasks.py",
+    "scripts/storyboard_kit/cli.py",
+    "scripts/storyboard_kit/contract.py",
+    "scripts/storyboard_kit/__init__.py",
+    "scripts/storyboard_json_wrapper.py",
+    "tests/test_opencrab.py",
+    "tests/test_end_to_end.py",
+    "tests/test_cli_behaviour.py",
+    "references/opencrab-workflow.md",
+    "SKILL.md",
+    "AGENTS.md"
+  ],
+  "directory_structure": "scripts/storyboard_kit/ - core library (11 modules). scripts/*.py - CLI entry points. tests/ - unittest suite with fixtures/. references/ - JSON data + markdown companions. agents/ - platform manifests + routing.json. .github/workflows/ - CI."
+}

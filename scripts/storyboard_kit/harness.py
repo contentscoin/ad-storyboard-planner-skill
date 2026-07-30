@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .contract import normalize_contract
 from .errors import ContractError
+from .i18n import brief_is_korean as _brief_is_korean, looks_korean as _looks_korean
 from .patterns import check_pattern_fit, get_pattern
 
 logger = logging.getLogger(__name__)
@@ -62,30 +63,6 @@ def _make_result(stage: str, passed: bool, detail: str, warnings: Optional[List[
         "detail": detail,
         "warnings": warnings if warnings is not None else [],
     }
-
-
-def _looks_korean(value: object) -> bool:
-    """True when a string contains any Hangul syllable or Jamo codepoint."""
-    if not isinstance(value, str):
-        return False
-    for char in value:
-        code = ord(char)
-        if 0xAC00 <= code <= 0xD7A3 or 0x1100 <= code <= 0x11FF or 0x3130 <= code <= 0x318F:
-            return True
-    return False
-
-
-def _brief_is_korean(brief: Dict[str, Any]) -> bool:
-    """Detect Korean content in brief intake or language field."""
-    language = brief.get("language")
-    if language in ("ko", "kr", "korean"):
-        return True
-    intake = brief.get("intake")
-    if isinstance(intake, dict):
-        for value in intake.values():
-            if _looks_korean(value):
-                return True
-    return False
 
 
 def _stage_intake_parse(brief: Dict[str, Any]) -> Dict[str, Any]:

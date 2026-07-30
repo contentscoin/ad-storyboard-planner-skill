@@ -11,6 +11,7 @@ import copy
 from typing import Any, Dict, List, Tuple
 
 from .contract import normalize_contract
+from .i18n import looks_korean as _looks_korean
 
 PRODUCTION_STAGES: Tuple[str, ...] = (
     "briefing",
@@ -26,17 +27,6 @@ PRODUCTION_STAGES: Tuple[str, ...] = (
 _IMAGE_KEYS = ("subject", "context", "composition", "lighting", "mood", "negative")
 _VIDEO_KEYS = ("subject_motion", "camera_motion", "continuity", "duration_sec")
 _EDIT_KEYS = ("cut_in", "cut_out", "rhythm", "why_this_shot_next")
-
-
-def _looks_korean(value: object) -> bool:
-    """True when a string contains any Hangul syllable or Jamo codepoint."""
-    if not isinstance(value, str):
-        return False
-    for char in value:
-        code = ord(char)
-        if 0xAC00 <= code <= 0xD7A3 or 0x1100 <= code <= 0x11FF or 0x3130 <= code <= 0x318F:
-            return True
-    return False
 
 
 def _contract_is_korean(contract: Dict[str, Any]) -> bool:
@@ -205,6 +195,8 @@ def validate_production_readiness(contract: Dict[str, Any]) -> Dict[str, Any]:
     """Check whether a contract has all required fields for production.
 
     Returns a readiness report with per-stage status and overall readiness.
+    Includes a duration budget check: the sum of video_prompt_block.duration_sec
+    across all beats must equal runtime_plan.total_duration_sec.
     """
     storyboard = contract.get("storyboard", [])
     issues: List[str] = []
@@ -219,6 +211,9 @@ def validate_production_readiness(contract: Dict[str, Any]) -> Dict[str, Any]:
             "issues": issues,
             "beats": [],
         }
+
+    duration_sum = 0
+    has_all_durations = True
 
     for index, beat in enumerate(storyboard):
         beat_issues: List[str] = []
@@ -238,12 +233,17 @@ def validate_production_readiness(contract: Dict[str, Any]) -> Dict[str, Any]:
         video_block = beat.get("video_prompt_block")
         if not isinstance(video_block, dict):
             beat_issues.append("video_prompt_block missing or not an object")
+            has_all_durations = False
         else:
             for key in ("subject_motion", "camera_motion", "continuity"):
                 if not video_block.get(key):
                     beat_issues.append("video_prompt_block.{} is empty".format(key))
-            if not isinstance(video_block.get("duration_sec"), int):
+            dur = video_block.get("duration_sec")
+            if not isinstance(dur, int):
                 beat_issues.append("video_prompt_block.duration_sec is not an integer")
+                has_all_durations = False
+            else:
+                duration_sum += dur
 
         # Check edit_decision
         edit_block = beat.get("edit_decision")
@@ -263,6 +263,18 @@ def validate_production_readiness(contract: Dict[str, Any]) -> Dict[str, Any]:
             "beat[{}] ({}): {}".format(index, beat.get("beat", ""), issue)
             for issue in beat_issues
         )
+
+    # Duration budget validation
+    runtime_plan = contract.get("runtime_plan")
+    if has_all_durations and isinstance(runtime_plan, dict):
+        total_duration = runtime_plan.get("total_duration_sec")
+        if isinstance(total_duration, int) and duration_sum != total_duration:
+            issues.append(
+                "duration budget mismatch: beat durations sum to {}s "
+                "but runtime_plan.total_duration_sec is {}s".format(
+                    duration_sum, total_duration
+                )
+            )
 
     return {
         "ready": len(issues) == 0,

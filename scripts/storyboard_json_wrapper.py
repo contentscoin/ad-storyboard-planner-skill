@@ -24,6 +24,7 @@ from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
 from storyboard_kit.harness import harness_summary, run_harness
+from storyboard_kit.i18n import brief_is_korean
 from storyboard_kit.opencrab import build_payload, submit
 from storyboard_kit.llm_backend import build_llm_prompt, submit_local
 from storyboard_kit.production import production_plan_from_contract, validate_production_readiness
@@ -157,23 +158,16 @@ def cmd_run_harness(args: argparse.Namespace) -> int:
     # Normalize first so default fields are populated for validation
     try:
         brief = normalize_contract(brief)
-    except ContractError:
-        pass  # Run harness on the raw brief; stages will report issues
+    except ContractError as exc:
+        logger.warning(
+            "normalization failed before harness run; later stage failures "
+            "may be secondary: %s",
+            exc,
+        )
     results = run_harness(brief)
     all_passed = all(r.get("passed", False) for r in results)
-    # Detect Korean for summary language
-    korean = False
-    intake = brief.get("intake")
-    if isinstance(intake, dict):
-        for value in intake.values():
-            if isinstance(value, str):
-                for char in value:
-                    code = ord(char)
-                    if 0xAC00 <= code <= 0xD7A3 or 0x1100 <= code <= 0x11FF or 0x3130 <= code <= 0x318F:
-                        korean = True
-                        break
-                if korean:
-                    break
+    # Detect Korean for summary language using the shared utility
+    korean = brief_is_korean(brief)
     summary = harness_summary(results, korean=korean)
     output = {"stages": results, "summary": summary, "all_passed": all_passed}
     write_text(args.output, dump(output))

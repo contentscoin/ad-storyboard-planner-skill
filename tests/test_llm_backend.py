@@ -103,9 +103,9 @@ class InvokeLocalLlmTest(unittest.TestCase):
                     invoke_local_llm("hello", llm_cmd=None)
 
     def test_raises_contract_error_on_nonzero_exit(self) -> None:
-        # Use a command that always fails
+        # Use a command that always fails (false returns exit code 1)
         with self.assertRaises(ContractError) as ctx:
-            invoke_local_llm("test", llm_cmd="exit 1")
+            invoke_local_llm("test", llm_cmd="/bin/false")
         self.assertIn("exited with code 1", str(ctx.exception))
 
     def test_successful_invocation_returns_stdout(self) -> None:
@@ -214,19 +214,25 @@ class SubmitLocalIntegrationTest(unittest.TestCase):
             submit_local(payload, llm_cmd="echo nope")
 
     def test_submit_local_with_cat_and_json_payload(self) -> None:
-        """cat echoes back the prompt which contains JSON, but may fail parsing.
+        """Use a small script to emit valid JSON on stdout.
 
         This verifies the pipeline runs without crashing on a parseable input.
         """
+        import tempfile
         contract = {"storyboard": [{"beat": "hook"}], "intake": {}}
-        # Use printf to output valid JSON regardless of prompt content
-        cmd = "printf '{}'".format(json.dumps(contract).replace("'", "'\\''"))
-        payload = {
-            "task": "Generate storyboard",
-            "inputs": {"product": "test"},
-        }
-        result = submit_local(payload, llm_cmd=cmd)
-        self.assertEqual(result["storyboard"][0]["beat"], "hook")
+        # Write valid JSON to a temp file and use cat to emit it
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+            json.dump(contract, f)
+            tmp_path = f.name
+        try:
+            payload = {
+                "task": "Generate storyboard",
+                "inputs": {"product": "test"},
+            }
+            result = submit_local(payload, llm_cmd="cat {}".format(tmp_path))
+            self.assertEqual(result["storyboard"][0]["beat"], "hook")
+        finally:
+            os.unlink(tmp_path)
 
 
 if __name__ == "__main__":

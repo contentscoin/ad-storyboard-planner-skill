@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .errors import ContractError
+from .i18n import looks_korean as _looks_korean
 from .platforms import resolve_platform
 from .runtime import resolve_beat_plan
 
@@ -49,17 +50,6 @@ def load_routing(path: Optional[Path] = None) -> Dict[str, Any]:
             raise ContractError("Routing table must declare a 'default' agent id")
         _CACHE[key] = data
     return _CACHE[key]
-
-
-def _looks_korean(value: object) -> bool:
-    """True when a string contains any Hangul syllable or Jamo codepoint."""
-    if not isinstance(value, str):
-        return False
-    for char in value:
-        code = ord(char)
-        if 0xAC00 <= code <= 0xD7A3 or 0x1100 <= code <= 0x11FF or 0x3130 <= code <= 0x318F:
-            return True
-    return False
 
 
 def requirements_from_brief(brief: Dict[str, Any]) -> Dict[str, Any]:
