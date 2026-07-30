@@ -1,6 +1,6 @@
 ---
 name: ad-storyboard-planner
-description: Generate original advertising storyboards from award-winning ad and Korean Dolphiners-style reference patterns. Use when planning ad concepts, scene-by-scene storyboards, hooks, product-delight links, character staging, visual composition, image/video prompts, CTA, claim safety, strict JSON storyboard contracts, or OpenCrab-backed ad reference workflows.
+description: Generate original advertising storyboards from award-winning ad and Korean Dolphiners-style reference patterns. Supports 15s/30s/60s runtimes, platform branching for Instagram Reels, YouTube Shorts, TikTok, in-stream and feed placements, multi-episode series campaigns, and multi-agent routing across OpenAI, Claude, and Gemini manifests. Use when planning ad concepts, scene-by-scene storyboards, hooks, product-delight links, character staging, visual composition, image/video prompts, CTA, claim safety, strict JSON storyboard contracts, series campaign arcs, or OpenCrab-backed ad reference workflows.
 ---
 
 # Ad Storyboard Planner
@@ -29,12 +29,13 @@ OpenCrab context. `references/opencrab.json` is the single source of truth for t
 Capture:
 
 - product, category, target audience
-- platform, aspect ratio, runtime
+- platform, aspect ratio, runtime (15, 30, or 60 seconds)
 - one promise
 - proof asset, if any
 - desired joy mechanism
 - risk boundary
 - brand tone and must-avoid constraints
+- series campaign shape, if the brief covers more than one episode
 
 If product/brand, category, audience, platform, runtime, and desired joy are known, continue with safe assumptions. Ask a question only when the product/brand is unknown or the user requests high-risk claims without proof/legal basis.
 
@@ -42,13 +43,54 @@ If product/brand, category, audience, platform, runtime, and desired joy are kno
 
 1. Classify risk: health, supplement, beauty efficacy, finance, insurance, medical, and safety products are high-risk.
 2. Query OpenCrab workflow if available. Read `references/opencrab-workflow.md` when configuring or debugging the workflow. Otherwise read `references/pattern-matrix.md`.
-3. Select source family: award, Dolphiners, or hybrid.
-4. Select a creative pattern and write the product-delight hypothesis.
-5. Generate six beats: hook, tension, product reveal, demo/proof, joy payoff, CTA/memory frame.
-6. For each beat, produce visual composition, character direction, product cue, delight cue, image prompt, video prompt, edit decision, and risk note.
-7. Apply `references/quality-gates.md`.
-8. Normalize the final answer to `references/output-contract.md`.
-9. For automation, generate a strict OpenCrab task and normalize the response with `scripts/storyboard_json_wrapper.py`.
+3. Resolve the runtime preset and the platform profile. See "Runtime and Platform" below.
+4. Select source family: award, Dolphiners, or hybrid.
+5. Select a creative pattern from `references/patterns.json` and apply its guardrails, then write the product-delight hypothesis.
+6. Generate six beats: hook, tension, product reveal, demo/proof, joy payoff, CTA/memory frame. Always exactly six, at every runtime.
+7. For each beat, produce visual composition, character direction, product cue, delight cue, image prompt, video prompt, edit decision, and risk note.
+8. Apply `references/quality-gates.md`.
+9. Normalize the final answer to `references/output-contract.md`.
+10. For automation, generate a strict OpenCrab task and normalize the response with `scripts/storyboard_json_wrapper.py`.
+
+## Runtime and Platform
+
+Three runtime presets exist. **Every preset uses exactly six beats**; only timecodes and durations change. Any other runtime is proportionally scaled from the 30s proportions with a note, never rejected.
+
+| Beat | 15s | 30s | 60s |
+| --- | --- | --- | --- |
+| hook | 0-2s | 0-3s | 0-5s |
+| tension | 2-4s | 3-7s | 5-13s |
+| product_reveal | 4-7s | 7-12s | 13-23s |
+| demo_proof | 7-10s | 12-20s | 23-40s |
+| joy_payoff | 10-13s | 20-26s | 40-52s |
+| cta_memory_frame | 13-15s | 26-30s | 52-60s |
+
+Platform profiles set aspect ratio, hook window, sound default, caption policy, safe areas, and CTA style:
+
+| Platform id | Aspect | Hook window | Sound default | Max runtime |
+| --- | --- | --- | --- | --- |
+| instagram_reels | 9:16 | 2s | on | 90s |
+| youtube_shorts | 9:16 | 2s | on | 60s |
+| tiktok | 9:16 | 1s | on | 60s |
+| youtube_in_stream | 16:9 | 5s | on | 180s |
+| meta_feed | 4:5 | 3s | off | 60s |
+| generic | 9:16 | 3s | on | 180s |
+
+Korean and English aliases both resolve, for example `릴스`/`reels`, `쇼츠`/`shorts`, `틱톡`/`tiktok`. An unknown platform resolves to `generic` with a note. A runtime longer than the platform maximum produces a warning and a cutdown recommendation, not a failure.
+
+## Series Campaigns
+
+A series is several linked spots, not one storyboard split across episodes. Each episode is a complete six-beat spot with its own single-action CTA and its own standalone product-delight link.
+
+Arc roles are `pilot`, `escalation`, `variation`, `payoff`, `finale`. Defaults: 1 episode is `pilot`; 2 is `pilot, payoff`; 3 is `pilot, escalation, payoff`; 4 or more is `pilot`, `escalation`..., `payoff`, `finale`.
+
+The `series` block carries `campaign_id`, `episode_index`, `episode_count`, `arc_role`, `continuity_anchors`, `carryover_from_previous`, and `setup_for_next`. Use `micro_series_cliffhanger` for cliffhanger-driven campaigns; it requires this block. A cliffhanger may never defer the product-delight link to a later episode.
+
+## Agent Routing
+
+`agents/routing.json` is the machine-readable routing table; `agents/openai.yaml`, `agents/claude.yaml`, and `agents/gemini.yaml` are the platform manifests. Routing is deterministic: capabilities are scored, and ties break on the lower `priority` then the alphabetically first id, so the same brief always selects the same agent.
+
+Requirements are derived from the brief: strict-contract need, runtime, platform, series presence, and whether the brief is Korean. Routing is never performed inside the normalizer, so normalization stays independent of the environment. Record the decision under the optional `agent_routing` block when you want it in the contract.
 
 ## High-Risk Rule
 
@@ -73,6 +115,14 @@ Use strict contract mode when the output will feed another tool, agent, OpenCrab
 - Run `python scripts/storyboard_json_wrapper.py build-task brief.json --output task.txt` before calling OpenCrab when exact JSON is required.
 - Run `python scripts/storyboard_json_wrapper.py normalize-response response.md --output contract.json` after an OpenCrab response. The wrapper extracts fenced/raw JSON and normalizes nested prompt fields.
 - Run `python scripts/normalize_storyboard_contract.py input.json --output normalized.json` when a JSON file already exists and only needs validation/default filling.
+- Run `python scripts/storyboard_json_wrapper.py opencrab-payload brief.json` to build the OpenCrab request body offline.
+- Run `python scripts/storyboard_json_wrapper.py submit brief.json --dry-run` to inspect the submission without any network call. A real submit needs `OPENCRAB_API_URL` and `OPENCRAB_API_TOKEN`.
+- Run `python scripts/storyboard_json_wrapper.py plan-series brief.json --episodes 3 --output episodes/` to build one strict task per episode.
+- Run `python scripts/storyboard_json_wrapper.py route-agent brief.json` to see the routing decision and its reason.
+
+Both scripts write contract JSON to stdout and logs to stderr, so output stays pipeable. Use `-v` for info logs, `-q` to silence them, and `--log-format json` for machine-readable logs.
+
+Exit codes: `0` success, `1` contract or validation failure, `2` CLI usage error, `3` I/O error.
 
 ## Output
 
@@ -86,5 +136,7 @@ Return:
 - required inputs
 - quality gates
 - reference-distance notes
+- runtime plan and platform profile
+- series arc position, when the brief is a series
 
 For Korean users, answer in Korean unless they request another language.
