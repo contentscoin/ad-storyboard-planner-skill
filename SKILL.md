@@ -117,6 +117,8 @@ Use strict contract mode when the output will feed another tool, agent, OpenCrab
 - Run `python scripts/normalize_storyboard_contract.py input.json --output normalized.json` when a JSON file already exists and only needs validation/default filling.
 - Run `python scripts/storyboard_json_wrapper.py opencrab-payload brief.json` to build the OpenCrab request body offline.
 - Run `python scripts/storyboard_json_wrapper.py submit brief.json --dry-run` to inspect the submission without any network call. A real submit needs `OPENCRAB_API_URL` and `OPENCRAB_API_TOKEN`.
+- Run `python scripts/storyboard_json_wrapper.py submit-local brief.json --dry-run` to inspect the LLM prompt without invoking. A real submit-local needs `OPENCRAB_LLM_CMD` or `--llm-cmd`.
+- Run `python scripts/storyboard_json_wrapper.py submit-local brief.json` to generate a storyboard via a locally installed LLM (e.g. `ollama run mistral`). Set `OPENCRAB_LLM_CMD` or pass `--llm-cmd`.
 - Run `python scripts/storyboard_json_wrapper.py plan-series brief.json --episodes 3 --output episodes/` to build one strict task per episode.
 - Run `python scripts/storyboard_json_wrapper.py route-agent brief.json` to see the routing decision and its reason.
 

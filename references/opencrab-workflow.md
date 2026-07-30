@@ -36,3 +36,46 @@ Use this file when configuring, debugging, or explaining the OpenCrab-backed sto
 - Treat Korean Dolphiners-style references as reusable grammar only: deadpan acting, everyday Korean settings, abrupt tonal turns, product-anchored reveals, prop/action gags, and payoff shape.
 - Do not copy any source ad, actor, line, costume, thumbnail, layout, prop arrangement, logo, art direction, or frame composition.
 - Prefer strict JSON output when the result will feed another tool.
+
+## Local LLM Backend
+
+When network access is unavailable or you prefer offline generation, set
+`OPENCRAB_LLM_CMD` to a locally installed LLM command (e.g. `ollama run mistral`).
+The skill will pipe the formatted prompt on stdin and read the storyboard JSON
+from stdout.
+
+### Configuration
+
+```bash
+export OPENCRAB_LLM_CMD="ollama run mistral"
+```
+
+Any command that reads from stdin and writes to stdout works. Examples:
+
+- `ollama run mistral`
+- `llama-cli --model path/to/model.gguf -p -`
+- `cat model_response.txt` (for testing with pre-recorded responses)
+
+### Usage
+
+```bash
+# Generate a storyboard contract using the local LLM
+python scripts/storyboard_json_wrapper.py submit-local brief.json
+
+# Inspect the prompt without invoking the LLM
+python scripts/storyboard_json_wrapper.py submit-local brief.json --dry-run
+
+# Override the command for a single invocation
+python scripts/storyboard_json_wrapper.py submit-local brief.json --llm-cmd "ollama run llama3"
+```
+
+### Backend Resolution
+
+The skill resolves the submission backend in order:
+
+1. If `OPENCRAB_LLM_CMD` is set, use the **local** LLM backend.
+2. If `OPENCRAB_API_URL` is set, use the **remote** HTTP API.
+3. If neither is set, report a usage error.
+
+The `submit-local --dry-run` flag always works regardless of configuration and
+prints the formatted prompt that would be sent to the LLM.

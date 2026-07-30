@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from .contract import BEATS, NEGATIVE, normalize_contract, normalize_prompt_blocks
 from .errors import ContractError, UsageError
+from .llm_backend import submit_local
 
 __version__ = "0.2.0"
 
@@ -19,4 +20,5 @@ __all__ = [
     "__version__",
     "normalize_contract",
     "normalize_prompt_blocks",
+    "submit_local",
 ]

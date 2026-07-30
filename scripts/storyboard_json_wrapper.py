@@ -24,6 +24,7 @@ from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
 from storyboard_kit.opencrab import build_payload, submit
+from storyboard_kit.llm_backend import build_llm_prompt, submit_local
 from storyboard_kit.series import CONTINUITY_INSTRUCTIONS, episode_briefs
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
@@ -96,6 +97,19 @@ def cmd_submit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_submit_local(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    if args.dry_run:
+        logger.info("dry run: printing LLM prompt without invoking")
+        prompt = build_llm_prompt(payload)
+        write_text(args.output, prompt)
+        return 0
+    response = submit_local(payload, llm_cmd=args.llm_cmd)
+    write_text(args.output, dump(response))
+    return 0
+
+
 def cmd_plan_series(args: argparse.Namespace) -> int:
     if args.episodes < 1:
         raise UsageError("--episodes must be at least 1, got {}".format(args.episodes))
@@ -162,6 +176,18 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("--dry-run", action="store_true", help="Print the payload and exit without any network call.")
     add_common_args(send)
     send.set_defaults(func=cmd_submit)
+
+    send_local = subparsers.add_parser(
+        "submit-local",
+        help="Submit a brief to a locally installed LLM (needs OPENCRAB_LLM_CMD or --llm-cmd).",
+    )
+    send_local.add_argument("brief", type=Path)
+    send_local.add_argument("--llm-cmd", help="LLM command to run. Defaults to $OPENCRAB_LLM_CMD.")
+    send_local.add_argument(
+        "--dry-run", action="store_true", help="Print the formatted LLM prompt and exit without invoking."
+    )
+    add_common_args(send_local)
+    send_local.set_defaults(func=cmd_submit_local)
 
     series = subparsers.add_parser("plan-series", help="Build one strict task per episode of a series campaign.")
     series.add_argument("brief", type=Path)
