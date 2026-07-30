@@ -1,0 +1,10 @@
+{
+  "storyboard": [
+    {"beat": "hook"},
+    {"beat": "tension"},
+    {"beat": "product_reveal"},
+    {"beat": "demo_proof"},
+    {"beat": "joy_payoff"},
+    {"beat": "cta_memory_frame"}
+  ]
+}

@@ -1,0 +1,5 @@
+# CI-only development tools.
+# All local verification runs on the standard library: `python3 scripts/run_checks.py`
+# needs no third-party packages. Nothing in scripts/ may import from this list.
+mypy
+ruff
