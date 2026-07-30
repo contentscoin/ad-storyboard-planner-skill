@@ -22,6 +22,7 @@ from pathlib import Path
 from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
+from storyboard_kit.opencrab import build_payload, submit
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
 logger = logging.getLogger("storyboard_json_wrapper")
@@ -74,6 +75,25 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_opencrab_payload(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    write_text(args.output, dump(payload))
+    return 0
+
+
+def cmd_submit(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    payload = build_payload(brief, build_task(brief))
+    if args.dry_run:
+        logger.info("dry run: no network call made")
+        write_text(args.output, dump(payload))
+        return 0
+    response = submit(payload, endpoint=args.endpoint)
+    write_text(args.output, dump(response))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -92,6 +112,21 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("contract", type=Path)
     add_common_args(validate)
     validate.set_defaults(func=cmd_validate)
+
+    payload = subparsers.add_parser(
+        "opencrab-payload",
+        help="Build the OpenCrab request payload for a brief, offline.",
+    )
+    payload.add_argument("brief", type=Path)
+    add_common_args(payload)
+    payload.set_defaults(func=cmd_opencrab_payload)
+
+    send = subparsers.add_parser("submit", help="Submit a brief to the OpenCrab workflow (opt-in, needs credentials).")
+    send.add_argument("brief", type=Path)
+    send.add_argument("--endpoint", help="OpenCrab API URL. Defaults to $OPENCRAB_API_URL.")
+    send.add_argument("--dry-run", action="store_true", help="Print the payload and exit without any network call.")
+    add_common_args(send)
+    send.set_defaults(func=cmd_submit)
 
     return parser
 

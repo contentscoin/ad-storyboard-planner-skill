@@ -7,13 +7,17 @@ description: Generate original advertising storyboards from award-winning ad and
 
 Use this skill to turn an ad brief into an original, reference-informed storyboard. It uses the OpenCrab workflow when available and falls back to the bundled references in this skill.
 
-OpenCrab context:
+OpenCrab context. `references/opencrab.json` is the single source of truth for these identifiers; `references/opencrab-workflow.md` explains the workflow. The values are restated here for quick reference and must stay in sync.
 
 - Project: `ad-storyboard-skill-crabagent`
 - Project ID: `5bd35b3d-fa6f-42f2-81f5-a6af730b50e4`
 - Workflow: `Ad Storyboard Skill Workflow`
 - Workflow ID: `9eedf85d-430c-4cd7-814f-dae1ee93b258`
 - Kernel package: `04f03bfa-87b7-4a44-ac52-92c5f421b742`
+- Award scan packages:
+  - One Show: `cc52d7f5-984a-48dd-bfda-8936b5d3ae69`
+  - Cannes: `2ea852b1-0847-4d39-8fc1-6aefd341041b`
+  - D&AD: `ed5199ab-ee84-4e2f-9891-4b054f14479f`
 - Korean Dolphiners shard packages:
   - `3d2b1ad7-eb59-44d2-a1a3-721963816229`
   - `cacdbd48-8a9d-4b49-98a0-2627a16fc641`

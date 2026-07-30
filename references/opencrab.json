@@ -1,0 +1,28 @@
+{
+  "project": "ad-storyboard-skill-crabagent",
+  "project_id": "5bd35b3d-fa6f-42f2-81f5-a6af730b50e4",
+  "workflow": "Ad Storyboard Skill Workflow",
+  "workflow_id": "9eedf85d-430c-4cd7-814f-dae1ee93b258",
+  "status": "active",
+  "kernel_package": "04f03bfa-87b7-4a44-ac52-92c5f421b742",
+  "korean_shard_packages": [
+    "3d2b1ad7-eb59-44d2-a1a3-721963816229",
+    "cacdbd48-8a9d-4b49-98a0-2627a16fc641",
+    "211eae18-4510-475e-8bdc-2b106aa085ef",
+    "1e83576c-3852-4051-95d8-60d3c04401c5"
+  ],
+  "package_nodes": {
+    "kernel_qc_gate": "04f03bfa-87b7-4a44-ac52-92c5f421b742",
+    "kernel_pattern_selection": "04f03bfa-87b7-4a44-ac52-92c5f421b742",
+    "award_one_show_scan": "cc52d7f5-984a-48dd-bfda-8936b5d3ae69",
+    "award_cannes_scan": "2ea852b1-0847-4d39-8fc1-6aefd341041b",
+    "award_dandad_scan": "ed5199ab-ee84-4e2f-9891-4b054f14479f",
+    "korean_style_scan_01": "3d2b1ad7-eb59-44d2-a1a3-721963816229",
+    "korean_style_scan_02": "cacdbd48-8a9d-4b49-98a0-2627a16fc641",
+    "korean_style_scan_03": "211eae18-4510-475e-8bdc-2b106aa085ef",
+    "korean_style_scan_04": "1e83576c-3852-4051-95d8-60d3c04401c5",
+    "storyboard_beats": "04f03bfa-87b7-4a44-ac52-92c5f421b742",
+    "prompt_and_risk": "04f03bfa-87b7-4a44-ac52-92c5f421b742",
+    "final_output_contract": "04f03bfa-87b7-4a44-ac52-92c5f421b742"
+  }
+}

@@ -19,11 +19,13 @@ are asserted in code below, not in the fixture.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Dict, Optional
 
 from tests import FIXTURES_DIR, REPO_ROOT
 
@@ -49,14 +51,23 @@ NORMALIZER = "scripts/normalize_storyboard_contract.py"
 WRAPPER = "scripts/storyboard_json_wrapper.py"
 
 
-def run_script(*args: str) -> subprocess.CompletedProcess:
-    """Run a repo script from the repo root and capture its output."""
+def run_script(*args: str, env_overrides: Optional[Dict[str, str]] = None) -> subprocess.CompletedProcess:
+    """Run a repo script from the repo root and capture its output.
+
+    ``env_overrides``, when given, replaces every ``OPENCRAB_*`` variable so tests
+    can assert credential handling without depending on the ambient environment.
+    """
+    env = None
+    if env_overrides is not None:
+        env = {key: value for key, value in os.environ.items() if not key.startswith("OPENCRAB_")}
+        env.update(env_overrides)
     return subprocess.run(
         [sys.executable, *args],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
 
 
