@@ -23,6 +23,7 @@ from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
 from storyboard_kit.opencrab import build_payload, submit
+from storyboard_kit.series import CONTINUITY_INSTRUCTIONS, episode_briefs
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
 logger = logging.getLogger("storyboard_json_wrapper")
@@ -94,6 +95,31 @@ def cmd_submit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan_series(args: argparse.Namespace) -> int:
+    if args.episodes < 1:
+        raise UsageError("--episodes must be at least 1, got {}".format(args.episodes))
+    brief = read_json(args.brief)
+    episodes = episode_briefs(brief, args.episodes)
+
+    rendered = []
+    for episode in episodes:
+        series = episode["series"]
+        header = "Episode {} of {} — arc role: {}\n\n".format(
+            series["episode_index"], series["episode_count"], series["arc_role"]
+        )
+        rendered.append(header + build_task(episode) + "\n" + CONTINUITY_INSTRUCTIONS)
+
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        for index, text in enumerate(rendered, start=1):
+            path = args.output / "episode_{:02d}.txt".format(index)
+            path.write_text(text, encoding="utf-8")
+        logger.info("wrote %d episode tasks to %s", len(rendered), args.output)
+    else:
+        write_text(None, "\n\n".join(rendered))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -127,6 +153,12 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("--dry-run", action="store_true", help="Print the payload and exit without any network call.")
     add_common_args(send)
     send.set_defaults(func=cmd_submit)
+
+    series = subparsers.add_parser("plan-series", help="Build one strict task per episode of a series campaign.")
+    series.add_argument("brief", type=Path)
+    series.add_argument("--episodes", type=int, required=True, help="Number of episodes in the campaign.")
+    add_common_args(series)
+    series.set_defaults(func=cmd_plan_series)
 
     return parser
 

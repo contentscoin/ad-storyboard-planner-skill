@@ -1,0 +1,35 @@
+{
+  "intake": {
+    "product": "Desk humidifier with a magnetic water tank",
+    "category": "small home appliance",
+    "audience": "office workers who keep forgetting to refill things",
+    "platform": "instagram_reels",
+    "runtime_sec": 15,
+    "one_promise": "refilling stops being a chore you avoid",
+    "proof_asset": "",
+    "desired_joy": "relief",
+    "risk_boundary": "no air quality, health, or respiratory claims"
+  },
+  "selected_pattern": {
+    "primary": "micro_series_cliffhanger",
+    "secondary": "problem_relief",
+    "source_family": "hybrid"
+  },
+  "series": {
+    "campaign_id": "desk-humidifier-refill-saga",
+    "episode_count": 3,
+    "continuity_anchors": [
+      "the same cluttered desk corner",
+      "the recurring dried-out desk plant",
+      "the magnetic tank click sound"
+    ]
+  },
+  "storyboard": [
+    {"beat": "hook"},
+    {"beat": "tension"},
+    {"beat": "product_reveal"},
+    {"beat": "demo_proof"},
+    {"beat": "joy_payoff"},
+    {"beat": "cta_memory_frame"}
+  ]
+}

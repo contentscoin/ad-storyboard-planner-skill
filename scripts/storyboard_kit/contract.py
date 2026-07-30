@@ -15,6 +15,7 @@ from .errors import ContractError
 from .patterns import check_pattern_fit, get_pattern
 from .platforms import resolve_platform
 from .runtime import RUNTIME_PRESETS, preset_label, resolve_beat_plan
+from .series import normalize_series
 
 logger = logging.getLogger(__name__)
 
@@ -154,6 +155,11 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
     fit_notes, guardrails = _pattern_notes(selected, platform_id, runtime_sec, intake.get("risk_boundary_level"))
     selected["registry_notes"] = fit_notes + guardrails
     warnings.extend(fit_notes)
+
+    # Only touch the series block when the caller supplied one, so single-spot
+    # contracts stay byte-identical.
+    if "series" in contract:
+        contract["series"] = normalize_series(contract["series"], warnings)
 
     for message in warnings:
         logger.warning("%s", message)
