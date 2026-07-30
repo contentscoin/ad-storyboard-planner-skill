@@ -47,13 +47,19 @@ Do not copy any source ad, actor, line, costume, thumbnail, layout, prop arrange
 
 
 def read_json(path: Path) -> Dict[str, Any]:
-    """Read a JSON object from ``path``, raising ContractError on any problem."""
+    """Read a JSON object from ``path``.
+
+    ``OSError`` propagates so the CLI can report it as an I/O error (exit 3);
+    invalid JSON becomes a ``ContractError`` (exit 1).
+    """
+    text = path.read_text(encoding="utf-8-sig")
     try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
         raise ContractError("Cannot read JSON from {}: {}".format(path, exc)) from exc
     if not isinstance(data, dict):
         raise ContractError("Brief JSON must be an object")
+    logger.debug("loaded JSON object from %s with %d top-level keys", path, len(data))
     return data
 
 

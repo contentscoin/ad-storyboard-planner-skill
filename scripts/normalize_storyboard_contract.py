@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 """Validate and normalize an ad storyboard contract JSON file.
 
-Thin CLI shim over ``storyboard_kit``. The public names below are re-exported for
-backward compatibility with callers that did ``from normalize_storyboard_contract
-import normalize_contract``.
+Thin CLI shim over ``storyboard_kit``. Contract JSON goes to stdout; all logs go
+to stderr, so the output stays pipeable.
+
+Exit codes:
+
+* ``0`` success
+* ``1`` contract or validation failure
+* ``2`` CLI usage error
+* ``3`` I/O error
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import sys
+import logging
 from pathlib import Path
 
+from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.coerce import as_dict, ensure_int, ensure_str
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract, normalize_prompt_blocks
 from storyboard_kit.errors import ContractError, UsageError
+from storyboard_kit.tasks import read_json, write_text
+
+logger = logging.getLogger("normalize_storyboard_contract")
 
 __all__ = [
     "BEATS",
@@ -30,25 +40,26 @@ __all__ = [
 ]
 
 
+def cmd_normalize(args: argparse.Namespace) -> int:
+    contract = read_json(args.input)
+    normalized = normalize_contract(contract)
+    runtime_plan = normalized.get("runtime_plan") or {}
+    logger.info(
+        "normalized %d beats, runtime %ss",
+        len(normalized["storyboard"]),
+        runtime_plan.get("runtime_sec", 30),
+    )
+    write_text(args.output, json.dumps(normalized, ensure_ascii=False, indent=2) + "\n")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate and normalize an ad storyboard contract JSON file.")
     parser.add_argument("input", type=Path)
-    parser.add_argument("--output", "-o", type=Path)
+    add_common_args(parser)
     args = parser.parse_args()
-
-    try:
-        contract = json.loads(args.input.read_text(encoding="utf-8-sig"))
-        normalized = normalize_contract(contract)
-    except (OSError, json.JSONDecodeError, ContractError) as exc:
-        print("error: {}".format(exc), file=sys.stderr)
-        return 1
-
-    text = json.dumps(normalized, ensure_ascii=False, indent=2) + "\n"
-    if args.output:
-        args.output.write_text(text, encoding="utf-8")
-    else:
-        sys.stdout.write(text)
-    return 0
+    configure_from_args(args)
+    return run_cli(cmd_normalize, args)
 
 
 if __name__ == "__main__":

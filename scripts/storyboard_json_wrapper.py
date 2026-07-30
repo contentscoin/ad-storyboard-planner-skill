@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 """Build strict storyboard tasks and normalize JSON responses.
 
-Thin CLI shim over ``storyboard_kit``. The public names below are re-exported for
-backward compatibility with existing callers.
+Thin CLI shim over ``storyboard_kit``. Contract JSON goes to stdout; all logs go
+to stderr, so the output stays pipeable.
+
+Exit codes:
+
+* ``0`` success
+* ``1`` contract or validation failure
+* ``2`` CLI usage error
+* ``3`` I/O error
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import sys
+import logging
 from pathlib import Path
 
+from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
+
+logger = logging.getLogger("storyboard_json_wrapper")
 
 __all__ = [
     "BEATS",
@@ -30,6 +40,19 @@ __all__ = [
 ]
 
 
+def dump(contract: dict) -> str:
+    return json.dumps(contract, ensure_ascii=False, indent=2) + "\n"
+
+
+def log_normalized(contract: dict) -> None:
+    runtime_plan = contract.get("runtime_plan") or {}
+    logger.info(
+        "normalized %d beats, runtime %ss",
+        len(contract.get("storyboard", [])),
+        runtime_plan.get("runtime_sec", 30),
+    )
+
+
 def cmd_build_task(args: argparse.Namespace) -> int:
     brief = read_json(args.brief)
     write_text(args.output, build_task(brief))
@@ -37,48 +60,46 @@ def cmd_build_task(args: argparse.Namespace) -> int:
 
 
 def cmd_normalize_response(args: argparse.Namespace) -> int:
-    try:
-        response = args.response.read_text(encoding="utf-8-sig")
-        data = extract_json(response)
-        normalized = normalize_contract(data)
-    except (OSError, ContractError) as exc:
-        print("error: {}".format(exc), file=sys.stderr)
-        return 1
-    write_text(args.output, json.dumps(normalized, ensure_ascii=False, indent=2) + "\n")
+    response = args.response.read_text(encoding="utf-8-sig")
+    normalized = normalize_contract(extract_json(response))
+    log_normalized(normalized)
+    write_text(args.output, dump(normalized))
     return 0
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    try:
-        normalized = normalize_contract(read_json(args.contract))
-    except ContractError as exc:
-        print("error: {}".format(exc), file=sys.stderr)
-        return 1
-    write_text(args.output, json.dumps(normalized, ensure_ascii=False, indent=2) + "\n")
+    normalized = normalize_contract(read_json(args.contract))
+    log_normalized(normalized)
+    write_text(args.output, dump(normalized))
     return 0
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     build = subparsers.add_parser("build-task", help="Create a strict OpenCrab task from a brief JSON file.")
     build.add_argument("brief", type=Path)
-    build.add_argument("--output", "-o", type=Path)
+    add_common_args(build)
     build.set_defaults(func=cmd_build_task)
 
     normalize = subparsers.add_parser("normalize-response", help="Extract and normalize JSON from a model response.")
     normalize.add_argument("response", type=Path)
-    normalize.add_argument("--output", "-o", type=Path)
+    add_common_args(normalize)
     normalize.set_defaults(func=cmd_normalize_response)
 
     validate = subparsers.add_parser("validate", help="Validate and normalize a contract JSON file.")
     validate.add_argument("contract", type=Path)
-    validate.add_argument("--output", "-o", type=Path)
+    add_common_args(validate)
     validate.set_defaults(func=cmd_validate)
 
-    args = parser.parse_args()
-    return args.func(args)
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    configure_from_args(args)
+    return run_cli(args.func, args)
 
 
 if __name__ == "__main__":

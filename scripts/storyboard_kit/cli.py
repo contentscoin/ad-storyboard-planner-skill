@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from .errors import ContractError, UsageError
+from .logging_setup import configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,15 @@ EXIT_OK = 0
 EXIT_CONTRACT = 1
 EXIT_USAGE = 2
 EXIT_IO = 3
+
+
+def configure_from_args(args: argparse.Namespace) -> None:
+    """Configure stderr logging from the common CLI flags."""
+    configure_logging(
+        verbosity=getattr(args, "verbose", 0),
+        quiet=getattr(args, "quiet", False),
+        log_format=getattr(args, "log_format", "text"),
+    )
 
 
 def add_common_args(parser: argparse.ArgumentParser) -> None:
