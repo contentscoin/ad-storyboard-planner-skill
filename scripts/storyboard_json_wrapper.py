@@ -25,6 +25,7 @@ from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
 from storyboard_kit.opencrab import build_payload, submit
 from storyboard_kit.llm_backend import build_llm_prompt, submit_local
+from storyboard_kit.production import production_plan_from_contract, validate_production_readiness
 from storyboard_kit.series import CONTINUITY_INSTRUCTIONS, episode_briefs
 from storyboard_kit.tasks import SCHEMA_REQUIREMENTS, build_task, extract_json, read_json, write_text
 
@@ -143,6 +144,13 @@ def cmd_route_agent(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_production_plan(args: argparse.Namespace) -> int:
+    contract = normalize_contract(read_json(args.contract))
+    plan = production_plan_from_contract(contract)
+    write_text(args.output, dump({"stages": plan}))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -199,6 +207,11 @@ def build_parser() -> argparse.ArgumentParser:
     router.add_argument("brief", type=Path)
     add_common_args(router)
     router.set_defaults(func=cmd_route_agent)
+
+    prod = subparsers.add_parser("production-plan", help="Generate a structured production plan from a contract.")
+    prod.add_argument("contract", type=Path)
+    add_common_args(prod)
+    prod.set_defaults(func=cmd_production_plan)
 
     return parser
 

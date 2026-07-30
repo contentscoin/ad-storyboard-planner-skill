@@ -121,6 +121,7 @@ Use strict contract mode when the output will feed another tool, agent, OpenCrab
 - Run `python scripts/storyboard_json_wrapper.py submit-local brief.json` to generate a storyboard via a locally installed LLM (e.g. `ollama run mistral`). Set `OPENCRAB_LLM_CMD` or pass `--llm-cmd`.
 - Run `python scripts/storyboard_json_wrapper.py plan-series brief.json --episodes 3 --output episodes/` to build one strict task per episode.
 - Run `python scripts/storyboard_json_wrapper.py route-agent brief.json` to see the routing decision and its reason.
+- Run `python scripts/storyboard_json_wrapper.py production-plan contract.json` to generate a structured production plan with per-beat breakdowns for image, video, and compositing stages. See `references/production-guide.md` for the full step-by-step production workflow.
 
 Both scripts write contract JSON to stdout and logs to stderr, so output stays pipeable. Use `-v` for info logs, `-q` to silence them, and `--log-format json` for machine-readable logs.
 
