@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Tuple
 
 from .coerce import as_dict, ensure_int, ensure_str
 from .errors import ContractError
+from .patterns import check_pattern_fit, get_pattern
 from .platforms import resolve_platform
 from .runtime import RUNTIME_PRESETS, preset_label, resolve_beat_plan
 
@@ -44,6 +45,34 @@ def normalize_prompt_blocks(beat: Dict[str, Any], default_duration: int) -> None
     for key in ["cut_in", "cut_out", "rhythm", "why_this_shot_next"]:
         ensure_str(edit, key)
     beat["edit_decision"] = edit
+
+
+def _pattern_notes(
+    selected: Dict[str, Any],
+    platform_id: str,
+    runtime_sec: int,
+    claim_risk: Any,
+) -> Tuple[List[str], List[str]]:
+    """Return ``(fit_warnings, guardrails)`` for the selected pattern.
+
+    Never raises: an unknown or ill-fitting pattern is recorded, not rejected.
+    """
+    primary = selected.get("primary")
+    if primary in (None, ""):
+        return [], []
+    try:
+        fit_notes = check_pattern_fit(
+            primary,
+            platform=platform_id,
+            runtime_sec=runtime_sec,
+            claim_risk=claim_risk if isinstance(claim_risk, str) else None,
+        )
+        pattern = get_pattern(primary)
+    except ContractError as exc:
+        logger.warning("pattern registry unavailable: %s", exc)
+        return [], []
+    guardrails = list(pattern.get("guardrails", [])) if pattern is not None else []
+    return fit_notes, guardrails
 
 
 def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
@@ -119,6 +148,12 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
     platform_block.update(platform_profile)
     platform_block["notes"] = list(platform_warnings)
     contract["platform_profile"] = platform_block
+
+    selected = contract["selected_pattern"] if isinstance(contract.get("selected_pattern"), dict) else {}
+    contract["selected_pattern"] = selected
+    fit_notes, guardrails = _pattern_notes(selected, platform_id, runtime_sec, intake.get("risk_boundary_level"))
+    selected["registry_notes"] = fit_notes + guardrails
+    warnings.extend(fit_notes)
 
     for message in warnings:
         logger.warning("%s", message)
