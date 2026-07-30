@@ -8,7 +8,7 @@ change timecodes and durations only.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .coerce import as_dict, ensure_int, ensure_str
 from .errors import ContractError
@@ -76,8 +76,15 @@ def _pattern_notes(
     return fit_notes, guardrails
 
 
-def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
-    """Validate and fill defaults for a storyboard contract, in place."""
+def normalize_contract(
+    contract: Dict[str, Any],
+    agent_routing: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Validate and fill defaults for a storyboard contract, in place.
+
+    ``agent_routing`` is recorded verbatim when supplied. Routing is never
+    performed here, so normalization stays independent of the environment.
+    """
     if not isinstance(contract, dict):
         raise ContractError("Contract root must be a JSON object")
 
@@ -160,6 +167,9 @@ def normalize_contract(contract: Dict[str, Any]) -> Dict[str, Any]:
     # contracts stay byte-identical.
     if "series" in contract:
         contract["series"] = normalize_series(contract["series"], warnings)
+
+    if agent_routing is not None:
+        contract["agent_routing"] = agent_routing
 
     for message in warnings:
         logger.warning("%s", message)

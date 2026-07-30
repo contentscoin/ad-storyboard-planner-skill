@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "default": "openai",
+  "_note": "Machine-readable source of truth for agent routing. The scripts read this file; agents/*.yaml are read by the external platforms. max_runtime_sec is the longest runtime each manifest is tuned and verified for, not a model limit. priority is a tie-break only: lower wins.",
+  "agents": [
+    {
+      "id": "openai",
+      "manifest": "agents/openai.yaml",
+      "capabilities": {
+        "strict_json": true,
+        "long_context": true,
+        "korean_fluent": true,
+        "image_prompt_richness": "high",
+        "max_runtime_sec": 30,
+        "supports_series": true
+      },
+      "priority": 1,
+      "fallbacks": ["claude", "gemini"]
+    },
+    {
+      "id": "claude",
+      "manifest": "agents/claude.yaml",
+      "capabilities": {
+        "strict_json": true,
+        "long_context": true,
+        "korean_fluent": true,
+        "image_prompt_richness": "high",
+        "max_runtime_sec": 60,
+        "supports_series": true
+      },
+      "priority": 2,
+      "fallbacks": ["openai", "gemini"]
+    },
+    {
+      "id": "gemini",
+      "manifest": "agents/gemini.yaml",
+      "capabilities": {
+        "strict_json": true,
+        "long_context": true,
+        "korean_fluent": false,
+        "image_prompt_richness": "medium",
+        "max_runtime_sec": 30,
+        "supports_series": false
+      },
+      "priority": 3,
+      "fallbacks": ["openai", "claude"]
+    }
+  ]
+}

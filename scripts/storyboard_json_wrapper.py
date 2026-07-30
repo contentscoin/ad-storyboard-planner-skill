@@ -19,6 +19,7 @@ import json
 import logging
 from pathlib import Path
 
+from storyboard_kit.agent_router import requirements_from_brief, route
 from storyboard_kit.cli import add_common_args, configure_from_args, run_cli
 from storyboard_kit.contract import BEATS, NEGATIVE, normalize_contract
 from storyboard_kit.errors import ContractError, UsageError
@@ -120,6 +121,14 @@ def cmd_plan_series(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_route_agent(args: argparse.Namespace) -> int:
+    brief = read_json(args.brief)
+    requirements = requirements_from_brief(brief)
+    decision = route(requirements)
+    write_text(args.output, dump({"requirements": requirements, "routing": decision}))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Strict JSON wrapper for ad storyboard contracts.")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -159,6 +168,11 @@ def build_parser() -> argparse.ArgumentParser:
     series.add_argument("--episodes", type=int, required=True, help="Number of episodes in the campaign.")
     add_common_args(series)
     series.set_defaults(func=cmd_plan_series)
+
+    router = subparsers.add_parser("route-agent", help="Choose the agent best suited to a brief.")
+    router.add_argument("brief", type=Path)
+    add_common_args(router)
+    router.set_defaults(func=cmd_route_agent)
 
     return parser
 

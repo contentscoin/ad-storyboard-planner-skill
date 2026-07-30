@@ -1,0 +1,14 @@
+interface:
+  display_name: "Ad Storyboard Planner"
+  short_description: "Plan original ad storyboards from OpenCrab-backed reference patterns."
+  default_prompt: "Use the ad-storyboard-planner skill to create a strict JSON vertical ad storyboard with six beats, nested prompt blocks, CTA, required inputs, and quality gates."
+
+# Kept in sync with agents/routing.json, which the scripts read.
+capabilities:
+  strict_json: true
+  long_context: true
+  korean_fluent: false
+  image_prompt_richness: "medium"
+  max_runtime_sec: 30
+  supports_series: false
+  priority: 3
